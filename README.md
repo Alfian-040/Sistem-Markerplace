@@ -8,7 +8,7 @@ Frontend React + Vite. Data disimpan di localStorage browser (backend menyusul).
     npm install
     npm run dev
 
-Buka alamat yang tertulis di Terminal (biasanya http://localhost:5173).
+Buka alamat yang tertulis di Terminal (sesuai pengaturan proyek: http://localhost:5174).
 
 ## Akun untuk masuk
 
@@ -22,3 +22,9 @@ Buka alamat yang tertulis di Terminal (biasanya http://localhost:5173).
 ## Mengembalikan data awal
 
 Buka DevTools browser > Application > Local Storage, hapus kunci yang diawali "pasarumkm-", lalu muat ulang.
+
+## Catatan Windows
+
+Prasyarat: Node.js LTS (https://nodejs.org). Jalankan perintah di PowerShell atau Command Prompt
+dari dalam folder proyek. Folder `node_modules` sengaja tidak disertakan (berisi biner macOS),
+jadi `npm install` wajib dijalankan sekali.

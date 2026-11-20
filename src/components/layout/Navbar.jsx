@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import {
+  Link,
+  useNavigate,
+  useLocation,
+  useSearchParams
+} from "react-router-dom";
 import { useStore } from "../../context/Store";
 
 const menuUser = {
@@ -15,6 +20,44 @@ const menuUser = {
 export default function Navbar() {
   const { db, pengguna, keranjang, aksi } = useStore();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+const [params] = useSearchParams();
+
+const q = params.get("q") ?? "";
+const katParam = params.get("kat") ?? "Semua";
+const [kata, setKata] = useState(q);
+
+useEffect(() => setKata(q), [q]);
+
+const diBeranda = pathname === "/";
+
+const tampilSearch =
+  diBeranda ||
+  pathname.startsWith("/produk/") ||
+  pathname.startsWith("/toko/");
+
+const alamat = (nilai) => {
+  const p = new URLSearchParams();
+
+  if (nilai.trim()) p.set("q", nilai.trim());
+  if (katParam !== "Semua") p.set("kat", katParam);
+
+  const s = p.toString();
+  return s ? `/?${s}` : "/";
+};
+
+const ubah = (e) => {
+  setKata(e.target.value);
+
+  if (diBeranda) {
+    navigate(alamat(e.target.value), { replace: true });
+  }
+};
+
+const cari = (e) => {
+  e.preventDefault();
+  navigate(alamat(kata));
+};
   const [terbuka, setTerbuka] = useState(false);
   const kotak = useRef(null);
 
@@ -53,19 +96,71 @@ export default function Navbar() {
       <div className="container navbar-inner">
         {/* KIRI: logo + pendaftaran penjual (seperti Seller Centre di Shopee) */}
         <div className="navbar-kiri">
-          <Link className="logo" to="/">LOKALO</Link>
+          <Link className="logo" to="/">
+  <img src="/logo-lokalo.png" alt="" />
+  <span>LOKALO</span>
+</Link>
           {!pengguna && (
             <Link className="link-penjual" to="/daftar/penjual">Daftar Penjual</Link>
           )}
         </div>
 
+
+      {tampilSearch && (
+  <form className="navbar-search" onSubmit={cari} role="search">
+    <input
+      type="search"
+      placeholder="Cari produk UMKM..."
+      aria-label="Cari produk"
+      value={kata}
+      onChange={ubah}
+    />
+
+    <button type="submit" aria-label="Cari">
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      >
+        <circle cx="11" cy="11" r="8" />
+        <path d="m21 21-4.35-4.35" />
+      </svg>
+    </button>
+  </form>
+)}
         {/* KANAN: pembeli */}
         <nav className="navbar-actions" aria-label="Menu utama">
           {pembeli && (
-            <Link className="btn btn-ghost" to="/notifikasi">
-              Notifikasi {belumBaca > 0 && <span className="badge">{belumBaca}</span>}
-            </Link>
-          )}
+  <Link
+    className="cart-ikon"
+    to="/notifikasi"
+    title="Notifikasi"
+    aria-label={`Notifikasi, ${belumBaca} belum dibaca`}
+  >
+    <svg
+      viewBox="0 0 24 24"
+      width="26"
+      height="26"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+      <path d="M10 21h4"/>
+    </svg>
+
+    {belumBaca > 0 && (
+      <span className="cart-badge">{belumBaca}</span>
+    )}
+  </Link>
+)}
 
           {pengguna ? (
             <div className="menu-user" ref={kotak}>
