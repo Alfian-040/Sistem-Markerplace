@@ -25,7 +25,6 @@ const validasiToko = (form) => {
   return e;
 };
 
-// Pembungkus ikon garis (gaya sama dengan ikon keranjang di Navbar)
 const Ikon = ({ children }) => (
   <svg
     viewBox="0 0 24 24"
@@ -42,7 +41,6 @@ const Ikon = ({ children }) => (
   </svg>
 );
 
-// Teks promosi di sisi kiri halaman Daftar penjual
 const PROMO = {
   judul: "Saatnya UMKM Naik Kelas!",
   intro: "Kembangkan bisnismu bersama LOKALO dan jangkau lebih banyak pelanggan.",
@@ -95,16 +93,20 @@ const PROMO = {
 };
 
 const Promo = () => (
-  <div className="promo">
-    <h2 className="promo-judul">{PROMO.judul}</h2>
-    <p className="promo-intro">{PROMO.intro}</p>
-    <ul className="promo-daftar">
+  <div className="max-w-[440px]">
+    <h2 className="mb-3 text-[clamp(1.8rem,3.2vw,2.4rem)] leading-[1.15] font-bold text-[#0f766e]">
+      {PROMO.judul}
+    </h2>
+    <p className="mb-6 text-[1.05rem] text-gray-500">{PROMO.intro}</p>
+    <ul className="m-0 flex list-none flex-col gap-[18px] p-0">
       {PROMO.poin.map((p) => (
-        <li key={p.judul}>
-          <span className="promo-ikon">{p.ikon}</span>
+        <li key={p.judul} className="flex items-start gap-3.5">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-teal-100 text-[#0f766e]">
+            {p.ikon}
+          </span>
           <div>
-            <strong className="promo-poin-judul">{p.judul}</strong>
-            <p className="promo-poin-teks">{p.teks}</p>
+            <strong className="mb-0.5 block text-[1.02rem] text-gray-800">{p.judul}</strong>
+            <p className="text-[0.93rem] leading-[1.45] text-gray-500">{p.teks}</p>
           </div>
         </li>
       ))}
@@ -135,7 +137,7 @@ function DaftarPenjual() {
     const akunBaru = {
       id: Date.now(),
       peran: "penjual",
-      status: "menunggu", // aktif setelah disetujui pemilik (FR-04)
+      status: "menunggu",
       nama: form.nama.trim(),
       email: form.email.trim().toLowerCase(),
       password: form.password,
@@ -150,15 +152,25 @@ function DaftarPenjual() {
 
   if (terdaftar) {
     return (
-      <AuthLayout kiri={<Promo />} kelas="auth-penjual">
-        <div className="form-card sukses">
-          <div className="tanda" aria-hidden="true">✓</div>
-          <h1>Pendaftaran terkirim</h1>
-          <p>
-            Toko <strong>{terdaftar.namaToko}</strong> ({terdaftar.email}) menunggu persetujuan pemilik
-            marketplace. Anda baru bisa masuk setelah akun disetujui.
+      <AuthLayout kiri={<Promo />} kelas="items-start">
+        <div className="w-full rounded-[14px] border border-gray-200 bg-white p-7 text-center">
+          <div
+            aria-hidden="true"
+            className="mx-auto mb-3.5 grid h-14 w-14 place-items-center rounded-full bg-teal-100 text-[1.8rem] text-[#0f766e]"
+          >
+            ✓
+          </div>
+          <h1 className="text-[1.6rem] font-bold text-gray-800">Pendaftaran terkirim</h1>
+          <p className="mt-2 mb-5 text-gray-500">
+            Toko <strong>{terdaftar.namaToko}</strong> ({terdaftar.email}) menunggu persetujuan
+            pemilik marketplace. Anda baru bisa masuk setelah akun disetujui.
           </p>
-          <Link className="btn btn-primary" to="/">Kembali ke Beranda</Link>
+          <Link
+            to="/"
+            className="inline-block rounded-lg bg-[#0f766e] px-4 py-[9px] font-semibold text-white no-underline hover:bg-[#115e59]"
+          >
+            Kembali ke Beranda
+          </Link>
         </div>
       </AuthLayout>
     );
@@ -167,29 +179,58 @@ function DaftarPenjual() {
   const props = { form, errors, onChange: handleChange };
 
   return (
-    <AuthLayout kiri={<Promo />} kelas="auth-penjual">
-      <form className="form-card" onSubmit={handleSubmit} noValidate>
-        <h1>Daftar sebagai penjual</h1>
-        <p className="form-intro">Buka toko Anda di LOKALO. Pendaftaran akan diperiksa pemilik marketplace lebih dulu.</p>
+    <AuthLayout kiri={<Promo />} kelas="items-start">
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="w-full rounded-[14px] border border-gray-200 bg-white p-7"
+      >
+        <h1 className="mb-1.5 text-[1.6rem] font-bold text-gray-800">
+          Daftar sebagai penjual
+        </h1>
+        <p className="mb-5 text-gray-500">
+          Buka toko Anda di LOKALO. Pendaftaran akan diperiksa pemilik marketplace lebih dulu.
+        </p>
 
-        <h2 className="form-section">Akun</h2>
+        <h2 className="mt-[22px] mb-2.5 text-xs font-bold tracking-wider text-[#0f766e] uppercase">
+          Akun
+        </h2>
         <Field label="Nama pemilik toko" name="nama" {...props} />
         <Field label="Email" name="email" type="email" {...props} />
-        <Field label="Password" name="password" type="password" hint="Minimal 8 karakter." {...props} />
+        <Field
+          label="Password"
+          name="password"
+          type="password"
+          hint="Minimal 8 karakter."
+          {...props}
+        />
         <Field label="Konfirmasi password" name="konfirmasi" type="password" {...props} />
 
-        <h2 className="form-section">Toko</h2>
+        <h2 className="mt-[22px] mb-2.5 text-xs font-bold tracking-wider text-[#0f766e] uppercase">
+          Toko
+        </h2>
         <Field label="Nama toko" name="namaToko" {...props} />
         <Field label="Nomor telepon / WhatsApp" name="telepon" type="tel" {...props} />
         <Field label="Alamat toko" name="alamat" area {...props} />
         <Field label="Deskripsi toko (opsional)" name="deskripsi" area {...props} />
 
-        <div className="form-actions">
-          <button type="submit" className="btn btn-primary btn-block">Kirim pendaftaran</button>
-          <p className="form-note">
-            Sudah punya akun? <Link to="/masuk">Masuk</Link>
+        <div className="mt-5 flex flex-col gap-3">
+          <button
+            type="submit"
+            className="w-full cursor-pointer rounded-lg border-0 bg-[#0f766e] px-4 py-[9px] font-semibold text-white hover:bg-[#115e59]"
+          >
+            Kirim pendaftaran
+          </button>
+          <p className="text-center text-[0.92rem] text-gray-500">
+            Sudah punya akun?{" "}
+            <Link to="/masuk" className="font-semibold text-[#0f766e] hover:underline">
+              Masuk
+            </Link>
             {" · "}
-            Ingin berbelanja? <Link to="/daftar/pembeli">Daftar sebagai pembeli</Link>
+            Ingin berbelanja?{" "}
+            <Link to="/daftar/pembeli" className="font-semibold text-[#0f766e] hover:underline">
+              Daftar sebagai pembeli
+            </Link>
           </p>
         </div>
       </form>

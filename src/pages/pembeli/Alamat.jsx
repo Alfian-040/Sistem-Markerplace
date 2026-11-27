@@ -149,20 +149,36 @@ export default function Alamat() {
     if (window.confirm("Hapus alamat ini?")) aksi.hapusAlamat(id);
   };
 
+  const kelasInput =
+    "rounded-lg border border-slate-300 bg-white px-3 py-2 text-gray-800 outline-none focus:border-[#0f766e] disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500";
+
   return (
     <section>
-      <h1 className="judul">Alamat Pengiriman</h1>
+      <h1 className="mb-3 text-[1.6rem] font-bold text-gray-800">Alamat Pengiriman</h1>
 
       {saya.map((a) => (
-        <div className="card isi-card" key={a.id}>
-          <strong>{a.penerima}</strong> · {a.telepon}
-          <p>{a.alamat}</p>
-          <span>{a.jenis || "Alamat"}</span>
-          <div className="aksi-row">
-            <button type="button" className="btn btn-sm" onClick={() => edit(a)}>
+        <div
+          key={a.id}
+          className="mb-3.5 flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white px-[18px] py-4"
+        >
+          <div>
+            <strong className="text-gray-800">{a.penerima}</strong> · {a.telepon}
+          </div>
+          <p className="mt-1 text-gray-800">{a.alamat}</p>
+          <span className="mt-1 text-xs text-gray-500">{a.jenis || "Alamat"}</span>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => edit(a)}
+              className="cursor-pointer rounded-lg border border-transparent bg-gray-100 px-3 py-[5px] text-[0.85rem] font-semibold text-gray-800 hover:bg-gray-200"
+            >
               Ubah
             </button>
-            <button type="button" className="btn btn-sm" onClick={() => hapus(a.id)}>
+            <button
+              type="button"
+              onClick={() => hapus(a.id)}
+              className="cursor-pointer rounded-lg border border-transparent bg-gray-100 px-3 py-[5px] text-[0.85rem] font-semibold text-gray-800 hover:bg-gray-200"
+            >
               Hapus
             </button>
           </div>
@@ -172,82 +188,177 @@ export default function Alamat() {
       {!bukaForm ? (
         <button
           type="button"
-          className="btn btn-primary"
           onClick={() => {
             setForm(kosong);
             setErr("");
             setBukaForm(true);
           }}
+          className="cursor-pointer rounded-lg border border-transparent bg-[#0f766e] px-4 py-[9px] font-semibold text-white hover:bg-[#115e59]"
         >
           + Tambah Alamat Baru
         </button>
       ) : (
-        <form className="card isi-card" onSubmit={simpan}>
-          <h2>Alamat Baru</h2>
+        <form
+          onSubmit={simpan}
+          className="mb-3.5 flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white px-[18px] py-4"
+        >
+          <h2 className="mb-3 text-lg font-bold text-gray-800">Alamat Baru</h2>
 
-          {err && <p className="alert" role="alert">{err}</p>}
+          {err && (
+            <p
+              role="alert"
+              className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-[0.92rem] text-red-700"
+            >
+              {err}
+            </p>
+          )}
 
-          <div className="field">
-            <label htmlFor="penerima">Nama penerima</label>
-            <input id="penerima" name="penerima" value={form.penerima} onChange={ubah} />
+          <div className="mb-3.5 flex flex-col gap-1.5">
+            <label htmlFor="penerima" className="text-[0.92rem] font-semibold text-gray-800">
+              Nama penerima
+            </label>
+            <input
+              id="penerima"
+              name="penerima"
+              value={form.penerima}
+              onChange={ubah}
+              className={kelasInput}
+            />
           </div>
 
-          <div className="field">
-            <label htmlFor="telepon">Nomor telepon</label>
-            <input id="telepon" name="telepon" value={form.telepon} onChange={ubah} />
+          <div className="mb-3.5 flex flex-col gap-1.5">
+            <label htmlFor="telepon" className="text-[0.92rem] font-semibold text-gray-800">
+              Nomor telepon
+            </label>
+            <input
+              id="telepon"
+              name="telepon"
+              value={form.telepon}
+              onChange={ubah}
+              className={kelasInput}
+            />
           </div>
 
-          <div className="field">
-            <label htmlFor="provinsi">Provinsi</label>
-            <select id="provinsi" value={provinsi.find((p) => p.name === form.provinsi)?.id || ""} onChange={pilihProvinsi}>
+          <div className="mb-3.5 flex flex-col gap-1.5">
+            <label htmlFor="provinsi" className="text-[0.92rem] font-semibold text-gray-800">
+              Provinsi
+            </label>
+            <select
+              id="provinsi"
+              value={provinsi.find((p) => p.name === form.provinsi)?.id || ""}
+              onChange={pilihProvinsi}
+              className={kelasInput}
+            >
               <option value="">Pilih provinsi</option>
-              {provinsi.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              {provinsi.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
             </select>
           </div>
 
-          <div className="field">
-            <label htmlFor="kota">Kota/Kabupaten</label>
-            <select id="kota" value={kota.find((k) => k.name === form.kota)?.id || ""} onChange={pilihKota} disabled={!kota.length}>
+          <div className="mb-3.5 flex flex-col gap-1.5">
+            <label htmlFor="kota" className="text-[0.92rem] font-semibold text-gray-800">
+              Kota/Kabupaten
+            </label>
+            <select
+              id="kota"
+              value={kota.find((k) => k.name === form.kota)?.id || ""}
+              onChange={pilihKota}
+              disabled={!kota.length}
+              className={kelasInput}
+            >
               <option value="">Pilih kota/kabupaten</option>
-              {kota.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}
+              {kota.map((k) => (
+                <option key={k.id} value={k.id}>
+                  {k.name}
+                </option>
+              ))}
             </select>
           </div>
 
-          <div className="field">
-            <label htmlFor="kecamatan">Kecamatan</label>
-            <select id="kecamatan" value={kecamatan.find((k) => k.name === form.kecamatan)?.id || ""} onChange={pilihKecamatan} disabled={!kecamatan.length}>
+          <div className="mb-3.5 flex flex-col gap-1.5">
+            <label htmlFor="kecamatan" className="text-[0.92rem] font-semibold text-gray-800">
+              Kecamatan
+            </label>
+            <select
+              id="kecamatan"
+              value={kecamatan.find((k) => k.name === form.kecamatan)?.id || ""}
+              onChange={pilihKecamatan}
+              disabled={!kecamatan.length}
+              className={kelasInput}
+            >
               <option value="">Pilih kecamatan</option>
-              {kecamatan.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}
+              {kecamatan.map((k) => (
+                <option key={k.id} value={k.id}>
+                  {k.name}
+                </option>
+              ))}
             </select>
           </div>
 
-          <div className="field">
-            <label htmlFor="desa">Kelurahan/Desa</label>
-            <select id="desa" value={desa.find((d) => d.postal_code === form.kodePos)?.id || ""} onChange={pilihDesa} disabled={!desa.length}>
+          <div className="mb-3.5 flex flex-col gap-1.5">
+            <label htmlFor="desa" className="text-[0.92rem] font-semibold text-gray-800">
+              Kelurahan/Desa
+            </label>
+            <select
+              id="desa"
+              value={desa.find((d) => d.postal_code === form.kodePos)?.id || ""}
+              onChange={pilihDesa}
+              disabled={!desa.length}
+              className={kelasInput}
+            >
               <option value="">Pilih kelurahan/desa</option>
-              {desa.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+              {desa.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
             </select>
           </div>
 
-          <div className="field">
-            <label htmlFor="kodePos">Kode Pos</label>
-            <input id="kodePos" name="kodePos" value={form.kodePos} onChange={ubah} />
+          <div className="mb-3.5 flex flex-col gap-1.5">
+            <label htmlFor="kodePos" className="text-[0.92rem] font-semibold text-gray-800">
+              Kode Pos
+            </label>
+            <input
+              id="kodePos"
+              name="kodePos"
+              value={form.kodePos}
+              onChange={ubah}
+              className={kelasInput}
+            />
           </div>
 
-          <div className="field">
-            <label htmlFor="alamat">Detail alamat (nama jalan, nomor rumah, patokan)</label>
-            <textarea id="alamat" name="alamat" value={form.alamat} onChange={ubah} />
+          <div className="mb-3.5 flex flex-col gap-1.5">
+            <label htmlFor="alamat" className="text-[0.92rem] font-semibold text-gray-800">
+              Detail alamat (nama jalan, nomor rumah, patokan)
+            </label>
+            <textarea
+              id="alamat"
+              name="alamat"
+              value={form.alamat}
+              onChange={ubah}
+              className={`${kelasInput} min-h-[84px] resize-y`}
+            />
           </div>
 
-          <div className="field">
-            <label>Tandai Sebagai:</label>
-            <div className="aksi-row">
+          <div className="mb-3.5 flex flex-col gap-1.5">
+            <label className="text-[0.92rem] font-semibold text-gray-800">
+              Tandai Sebagai:
+            </label>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
               {["Rumah", "Kantor"].map((jenis) => (
                 <button
                   key={jenis}
                   type="button"
-                  className={`btn ${form.jenis === jenis ? "btn-primary" : "btn-ghost"}`}
                   onClick={() => setForm((f) => ({ ...f, jenis }))}
+                  className={`cursor-pointer rounded-lg border border-transparent px-4 py-[9px] font-semibold ${
+                    form.jenis === jenis
+                      ? "bg-[#0f766e] text-white"
+                      : "bg-transparent text-gray-800 hover:bg-slate-100"
+                  }`}
                 >
                   {jenis}
                 </button>
@@ -255,15 +366,23 @@ export default function Alamat() {
             </div>
           </div>
 
-          <div className="aksi-row">
-            <button type="button" className="btn btn-ghost" onClick={() => {
-              setBukaForm(false);
-              setForm(kosong);
-              setErr("");
-            }}>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setBukaForm(false);
+                setForm(kosong);
+                setErr("");
+              }}
+              className="cursor-pointer rounded-lg border border-transparent bg-transparent px-4 py-[9px] font-semibold text-gray-800 hover:bg-slate-100"
+            >
               Nanti Saja
             </button>
-            <button type="submit" className="btn btn-primary" disabled={memuat}>
+            <button
+              type="submit"
+              disabled={memuat}
+              className="cursor-pointer rounded-lg border border-transparent bg-[#0f766e] px-4 py-[9px] font-semibold text-white hover:bg-[#115e59] disabled:cursor-not-allowed disabled:opacity-50"
+            >
               OK
             </button>
           </div>

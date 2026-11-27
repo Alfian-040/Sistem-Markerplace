@@ -8,16 +8,23 @@ export default function AuthLayout({ children, kiri, kelas = "" }) {
   const [gagal, setGagal] = useState(false);
 
   return (
-    <section className={`auth-wrap ${kelas}`}>
-      <div className="auth-kiri">
+    <section
+      className={`mx-auto grid w-[min(1000px,100%-32px)] grid-cols-1 gap-4 py-6 pb-12 md:grid-cols-2 md:gap-12 md:py-12 md:pb-16 ${kelas}`}
+    >
+      <div className="flex items-center justify-center">
         {kiri ??
           (gagal ? (
-            <span className="auth-logo-teks">LOKALO</span>
+            <span className="text-4xl font-bold text-[#0f766e] md:text-5xl">LOKALO</span>
           ) : (
-            <img className="auth-logo" src={LOGO} alt="LOKALO - Marketplace Produk UMKM Lokal" onError={() => setGagal(true)} />
+            <img
+              className="aspect-[4/3] w-60 object-cover mix-blend-multiply md:w-[min(440px,100%)]"
+              src={LOGO}
+              alt="LOKALO - Marketplace Produk UMKM Lokal"
+              onError={() => setGagal(true)}
+            />
           ))}
       </div>
-      <div className="auth-kanan">{children}</div>
+      <div>{children}</div>
     </section>
   );
 }

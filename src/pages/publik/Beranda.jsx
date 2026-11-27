@@ -20,10 +20,10 @@ export default function Beranda() {
   const jumlah = (id) => keranjang.find((k) => k.produkId === id)?.jumlah ?? 0;
 
   return (
-    <section className="container section">
-      <p className="hasil-info">{hasil.length} produk ditemukan</p>
+    <section className="mx-auto w-[min(1120px,100%-32px)] py-8 pb-14">
+      <p className="mt-5 mb-4 text-gray-500">{hasil.length} produk ditemukan</p>
       {hasil.length > 0 ? (
-        <div className="grid">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-5">
           {hasil.map((p) => (
             <ProductCard
               key={p.id}
@@ -36,7 +36,9 @@ export default function Beranda() {
           ))}
         </div>
       ) : (
-        <div className="kosong"><p>Tidak ada produk yang cocok. Coba kata kunci atau kategori lain.</p></div>
+        <div className="rounded-xl border border-dashed border-gray-200 bg-white px-5 py-10 text-center text-gray-500">
+          <p>Tidak ada produk yang cocok. Coba kata kunci atau kategori lain.</p>
+        </div>
       )}
     </section>
   );

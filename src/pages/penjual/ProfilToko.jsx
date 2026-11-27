@@ -45,21 +45,46 @@ export default function ProfilToko() {
   const props = { form, errors, onChange: ubah };
 
   return (
-    <form className="card isi-card" style={{ maxWidth: 560 }} onSubmit={simpan} noValidate>
-      <h1 className="judul">Profil Toko</h1>
-      <p className="mu">
-        Informasi ini tampil di halaman toko Anda. Foto toko mengikuti foto profil
-        yang diatur di <Link to="/penjual/akun">Profil Saya</Link>.{" "}
-        <Link to={`/toko/${pengguna.id}`}>Lihat halaman toko</Link>
+    <form
+      onSubmit={simpan}
+      noValidate
+      className="mb-3.5 flex max-w-[560px] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white px-[18px] py-4"
+    >
+      <h1 className="mb-1 text-[1.6rem] font-bold text-gray-800">Profil Toko</h1>
+      <p className="mb-2.5 text-[0.9rem] text-gray-500">
+        Informasi ini tampil di halaman toko Anda. Foto toko mengikuti foto profil yang
+        diatur di{" "}
+        <Link to="/penjual/akun" className="font-semibold text-[#0f766e] hover:underline">
+          Profil Saya
+        </Link>
+        .{" "}
+        <Link
+          to={`/toko/${pengguna.id}`}
+          className="font-semibold text-[#0f766e] hover:underline"
+        >
+          Lihat halaman toko
+        </Link>
       </p>
-      {pesan && <p className="alert alert-ok" role="status">{pesan}</p>}
+      {pesan && (
+        <p
+          role="status"
+          className="mb-4 rounded-lg border border-green-200 bg-green-50 px-3 py-2.5 text-[0.92rem] text-green-800"
+        >
+          {pesan}
+        </p>
+      )}
 
       <Field label="Nama toko" name="namaToko" {...props} />
       <Field label="Nomor telepon / WhatsApp" name="telepon" type="tel" {...props} />
       <Field label="Alamat toko" name="alamat" area {...props} />
       <Field label="Deskripsi toko" name="deskripsi" area {...props} />
 
-      <button type="submit" className="btn btn-primary">Simpan</button>
+      <button
+        type="submit"
+        className="cursor-pointer rounded-lg border border-transparent bg-[#0f766e] px-4 py-[9px] font-semibold text-white hover:bg-[#115e59]"
+      >
+        Simpan
+      </button>
     </form>
   );
 }

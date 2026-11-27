@@ -1,96 +1,91 @@
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import AuthLayout from "../../components/layout/AuthLayout";
 import { useStore } from "../../context/Store";
-import { rupiah } from "../../utils/format";
 
-export default function DetailProduk() {
-  const { id } = useParams();
-  const { db, pengguna, keranjang, aksi } = useStore();
+const tujuan = { pemilik: "/pemilik", penjual: "/penjual", pembeli: "/" };
+
+export default function Masuk() {
+  const { aksi } = useStore();
   const navigate = useNavigate();
-  const [jumlah, setJumlah] = useState(1);
-  const [aktif, setAktif] = useState(0);
-  const p = db.produk.find((x) => x.id === Number(id));
-  if (!p) return <section className="container section"><p>Produk tidak ditemukan. <Link to="/">Kembali ke Beranda</Link></p></section>;
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [pesan, setPesan] = useState("");
 
-  const toko = db.akun.find((a) => a.id === p.penjualId);
-  const fotos = p.foto || [];
-  const foto = fotos[aktif] || fotos[0];
-  const di = keranjang.find((k) => k.produkId === p.id)?.jumlah ?? 0;
-  const qty = Math.min(Math.max(jumlah, 1), Math.max(p.stok, 1));
-  const habis = p.stok === 0;
-  const keranjangPenuh = di >= p.stok;
-  const bukanPembeli = !!pengguna && pengguna.peran !== "pembeli";
+  const ubah = (e) => {
+    setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+    setPesan("");
+  };
 
-  const masukKeranjang = () => (pengguna ? aksi.tambahKeranjang(p, qty) : navigate("/masuk"));
-  const beliSekarang = () =>
-    pengguna ? navigate(`/checkout?beli=${p.id}&jumlah=${qty}`) : navigate("/masuk");
+  const kirim = (e) => {
+    e.preventDefault();
+    const r = aksi.masuk(form.email, form.password);
+    if (r.pesan) return setPesan(r.pesan);
+    navigate(tujuan[r.akun.peran]);
+  };
 
   return (
-    <section className="container section">
-      <Link to="/">← Kembali</Link>
-      <div className="detail">
-        <div className="detail-galeri">
-          {foto ? (
-            <img className="detail-foto" src={foto} alt={p.nama} />
-          ) : (
-            <div className={`detail-tile tile-${p.kategori.toLowerCase()}`} aria-hidden="true">{p.nama.split(" ").slice(0, 2).map((k) => k[0]).join("")}</div>
-          )}
-          {fotos.length > 1 && (
-            <div className="detail-thumbs">
-              {fotos.map((src, i) => (
-                <button key={i} type="button" className={i === aktif ? "on" : ""} onClick={() => setAktif(i)} aria-label={`Lihat foto ${i + 1}`}>
-                  <img src={src} alt="" />
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-        <div>
-          <span className="card-kategori">{p.kategori}</span>
-          <h1>{p.nama}</h1>
-          <p className="card-harga" style={{ fontSize: "1.5rem" }}>{rupiah(p.harga)}</p>
-          <p className="mu" style={{ marginTop: 6 }}>
-            Kondisi: {p.kondisi || "Baru"}{p.berat ? ` · Berat: ${p.berat} g` : ""}
+    <AuthLayout>
+      <form
+        onSubmit={kirim}
+        noValidate
+        className="w-full rounded-[14px] border border-gray-200 bg-white p-7"
+      >
+        <h1 className="mb-1.5 text-[1.6rem] font-bold text-gray-800">Masuk</h1>
+        <p className="mb-5 text-gray-500" />
+        {pesan && (
+          <p
+            role="alert"
+            className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-[0.92rem] text-red-700"
+          >
+            {pesan}
           </p>
-          <p style={{ margin: "12px 0" }}>{p.deskripsi}</p>
-          <p className="card-stok">{habis ? "Stok habis" : `Stok ${p.stok}`}</p>
-
-          <div className="card" style={{ margin: "16px 0", padding: 16, gap: 4 }}>
-            <strong>{toko?.namaToko}</strong>
-            <p className="card-toko">{toko?.alamat}</p>
-            <p className="card-toko">{toko?.deskripsi}</p>
-            {p.kategoriToko && (
-              <p className="card-toko">
-                Etalase: <Link to={`/toko/${p.penjualId}?kat=${encodeURIComponent(p.kategoriToko)}`}>{p.kategoriToko}</Link>
-              </p>
-            )}
-            <Link className="btn btn-outline btn-sm" style={{ marginTop: 8, alignSelf: "flex-start" }} to={`/toko/${p.penjualId}`}>
-              Kunjungi Toko
-            </Link>
-          </div>
-
-          {!habis && !bukanPembeli && (
-            <div className="field">
-              <label id="lbl-jumlah">Jumlah</label>
-              <span className="qty" role="group" aria-labelledby="lbl-jumlah">
-                <button type="button" className="btn btn-sm" disabled={qty <= 1} onClick={() => setJumlah(qty - 1)} aria-label="Kurangi jumlah">−</button>
-                <strong>{qty}</strong>
-                <button type="button" className="btn btn-sm" disabled={qty >= p.stok} onClick={() => setJumlah(qty + 1)} aria-label="Tambah jumlah">+</button>
-              </span>
-              {di > 0 && <span className="field-hint">Sudah {di} di keranjang Anda.</span>}
-            </div>
-          )}
-
-          <div className="aksi-row">
-            <button type="button" className="btn btn-outline" disabled={habis || keranjangPenuh || bukanPembeli} onClick={masukKeranjang}>
-              {habis ? "Stok habis" : keranjangPenuh ? "Maksimal di keranjang" : "Masukkan Keranjang"}
-            </button>
-            <button type="button" className="btn btn-primary" disabled={habis || bukanPembeli} onClick={beliSekarang}>
-              Beli Sekarang
-            </button>
-          </div>
+        )}
+        <div className="mb-3.5 flex flex-col gap-1.5">
+          <label htmlFor="email" className="text-[0.92rem] font-semibold text-gray-800">
+            Email
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            value={form.email}
+            onChange={ubah}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-gray-800 outline-none focus:border-[#0f766e]"
+          />
         </div>
-      </div>
-    </section>
+        <div className="mb-3.5 flex flex-col gap-1.5">
+          <label htmlFor="password" className="text-[0.92rem] font-semibold text-gray-800">
+            Password
+          </label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            value={form.password}
+            onChange={ubah}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-gray-800 outline-none focus:border-[#0f766e]"
+          />
+        </div>
+        <div className="mt-5 flex flex-col gap-3">
+          <button
+            type="submit"
+            className="w-full cursor-pointer rounded-lg border-0 bg-[#0f766e] px-4 py-[9px] font-semibold text-white hover:bg-[#115e59]"
+          >
+            Masuk
+          </button>
+          <p className="text-center text-[0.92rem] text-gray-500">
+            Belum punya akun?{" "}
+            <Link to="/daftar/pembeli" className="font-semibold text-[#0f766e] hover:underline">
+              Daftar
+            </Link>
+            {" · "}
+            Ingin berjualan?{" "}
+            <Link to="/daftar/penjual" className="font-semibold text-[#0f766e] hover:underline">
+              Daftar Penjual
+            </Link>
+          </p>
+        </div>
+      </form>
+    </AuthLayout>
   );
 }

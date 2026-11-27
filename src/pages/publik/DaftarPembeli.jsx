@@ -41,11 +41,23 @@ function DaftarPembeli() {
   if (selesai) {
     return (
       <AuthLayout>
-        <div className="form-card sukses">
-          <div className="tanda" aria-hidden="true">✓</div>
-          <h1>Akun berhasil dibuat</h1>
-          <p>Akun pembeli Anda sudah aktif. Silakan masuk untuk mulai berbelanja.</p>
-          <Link className="btn btn-primary" to="/masuk">Masuk sekarang</Link>
+        <div className="w-full rounded-[14px] border border-gray-200 bg-white p-7 text-center">
+          <div
+            aria-hidden="true"
+            className="mx-auto mb-3.5 grid h-14 w-14 place-items-center rounded-full bg-teal-100 text-[1.8rem] text-[#0f766e]"
+          >
+            ✓
+          </div>
+          <h1 className="text-[1.6rem] font-bold text-gray-800">Akun berhasil dibuat</h1>
+          <p className="mt-2 mb-5 text-gray-500">
+            Akun pembeli Anda sudah aktif. Silakan masuk untuk mulai berbelanja.
+          </p>
+          <Link
+            to="/masuk"
+            className="inline-block rounded-lg bg-[#0f766e] px-4 py-[9px] font-semibold text-white no-underline hover:bg-[#115e59]"
+          >
+            Masuk sekarang
+          </Link>
         </div>
       </AuthLayout>
     );
@@ -55,21 +67,44 @@ function DaftarPembeli() {
 
   return (
     <AuthLayout>
-      <form className="form-card" onSubmit={handleSubmit} noValidate>
-        <h1>Daftar sebagai pembeli</h1>
-        <p className="form-intro">Buat akun untuk berbelanja produk UMKM.</p>
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="w-full rounded-[14px] border border-gray-200 bg-white p-7"
+      >
+        <h1 className="mb-1.5 text-[1.6rem] font-bold text-gray-800">
+          Daftar sebagai pembeli
+        </h1>
+        <p className="mb-5 text-gray-500">Buat akun untuk berbelanja produk UMKM.</p>
 
         <Field label="Nama lengkap" name="nama" {...props} />
         <Field label="Email" name="email" type="email" {...props} />
-        <Field label="Password" name="password" type="password" hint="Minimal 8 karakter." {...props} />
+        <Field
+          label="Password"
+          name="password"
+          type="password"
+          hint="Minimal 8 karakter."
+          {...props}
+        />
         <Field label="Konfirmasi password" name="konfirmasi" type="password" {...props} />
 
-        <div className="form-actions">
-          <button type="submit" className="btn btn-primary btn-block">Buat akun</button>
-          <p className="form-note">
-            Sudah punya akun? <Link to="/masuk">Masuk</Link>
+        <div className="mt-5 flex flex-col gap-3">
+          <button
+            type="submit"
+            className="w-full cursor-pointer rounded-lg border-0 bg-[#0f766e] px-4 py-[9px] font-semibold text-white hover:bg-[#115e59]"
+          >
+            Buat akun
+          </button>
+          <p className="text-center text-[0.92rem] text-gray-500">
+            Sudah punya akun?{" "}
+            <Link to="/masuk" className="font-semibold text-[#0f766e] hover:underline">
+              Masuk
+            </Link>
             {" · "}
-            Ingin berjualan? <Link to="/daftar/penjual">Daftar sebagai penjual</Link>
+            Ingin berjualan?{" "}
+            <Link to="/daftar/penjual" className="font-semibold text-[#0f766e] hover:underline">
+              Daftar sebagai penjual
+            </Link>
           </p>
         </div>
       </form>

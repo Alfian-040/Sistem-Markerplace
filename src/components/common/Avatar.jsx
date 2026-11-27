@@ -1,24 +1,15 @@
 // Foto profil bulat. Jika foto kosong, tampil ikon orang sebagai pengganti.
 export default function Avatar({ foto, size = 64, nama = "" }) {
-  const gaya = {
-    width: size,
-    height: size,
-    borderRadius: "50%",
-    overflow: "hidden",
-    background: "#e5e7eb",
-    color: "#9ca3af",
-    display: "grid",
-    placeItems: "center",
-    flexShrink: 0,
-  };
-
   return (
-    <div style={gaya}>
+    <div
+      style={{ width: size, height: size }}
+      className="grid shrink-0 place-items-center overflow-hidden rounded-full bg-gray-200 text-gray-400"
+    >
       {foto ? (
         <img
           src={foto}
           alt={nama ? `Foto profil ${nama}` : "Foto profil"}
-          style={{ width: "100%", height: "100%", objectFit: "cover" }}
+          className="h-full w-full object-cover"
         />
       ) : (
         <svg

@@ -12,7 +12,6 @@ export default function Checkout() {
   const [pilih, setPilih] = useState(alamat[0]?.id ?? null);
   const [pesan, setPesan] = useState("");
 
-  // Beli Sekarang: /checkout?beli=<idProduk>&jumlah=<n>
   const beliId = Number(params.get("beli")) || null;
   const produkLangsung = beliId ? db.produk.find((p) => p.id === beliId) : null;
   const jumlahLangsung = produkLangsung
@@ -27,37 +26,90 @@ export default function Checkout() {
 
   if (items.length === 0) {
     return (
-      <section className="container section">
-        <p className="kosong">
-          {beliId ? "Produk tidak tersedia atau stok habis." : "Keranjang kosong."} <Link to="/">Belanja dulu</Link>
+      <section className="mx-auto w-[min(1120px,100%-32px)] py-8 pb-14">
+        <p className="rounded-xl border border-dashed border-gray-200 bg-white px-5 py-10 text-center text-gray-500">
+          {beliId ? "Produk tidak tersedia atau stok habis." : "Keranjang kosong."}{" "}
+          <Link to="/" className="font-semibold text-[#0f766e] hover:underline">
+            Belanja dulu
+          </Link>
         </p>
       </section>
     );
   }
 
   const buat = () => {
-    const r = aksi.buatPesanan(pilih, beliId ? { produkId: beliId, jumlah: jumlahLangsung } : undefined);
+    const r = aksi.buatPesanan(
+      pilih,
+      beliId ? { produkId: beliId, jumlah: jumlahLangsung } : undefined,
+    );
     if (r.pesan) return setPesan(r.pesan);
     navigate(`/pembayaran/${r.ids.join(",")}`);
   };
 
   return (
-    <section className="container section">
-      <h1 className="judul">Konfirmasi Pesanan</h1>
-      
-      {pesan && <p className="alert" role="alert">{pesan}</p>}
-      <Tabel heads={["Produk", "Jumlah", "Subtotal"]} rows={items.map((i) => [i.produk.nama, i.jumlah, rupiah(i.produk.harga * i.jumlah)])} />
-      <h2 className="sub">Alamat pengiriman</h2>
-      {alamat.length === 0 ? <p className="kosong">Belum ada alamat. <Link to="/akun/alamat">Tambah alamat</Link></p> : alamat.map((a) => (
-        <label key={a.id} className="card isi-card pilih-alamat">
-          <input type="radio" name="alamat" checked={pilih === a.id} onChange={() => setPilih(a.id)} />
-          <span><strong>{a.penerima}</strong> · {a.telepon}<br />{a.alamat}</span>
-        </label>
-      ))}
-      
-      <div className="total-bar">
-        <strong>Total: {rupiah(total)}</strong>
-        <button type="button" className="btn btn-primary" onClick={buat}>Buat Pesanan</button>
+    <section className="mx-auto w-[min(1120px,100%-32px)] py-8 pb-14">
+      <h1 className="mb-3 text-[1.6rem] font-bold text-gray-800">Konfirmasi Pesanan</h1>
+
+      {pesan && (
+        <p
+          role="alert"
+          className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-[0.92rem] text-red-700"
+        >
+          {pesan}
+        </p>
+      )}
+
+      <Tabel
+        heads={["Produk", "Jumlah", "Subtotal"]}
+        rows={items.map((i) => [
+          i.produk.nama,
+          i.jumlah,
+          rupiah(i.produk.harga * i.jumlah),
+        ])}
+      />
+
+      <h2 className="mt-[22px] mb-2 text-[1.1rem] font-bold text-gray-800">
+        Alamat pengiriman
+      </h2>
+
+      {alamat.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-gray-200 bg-white px-5 py-10 text-center text-gray-500">
+          Belum ada alamat.{" "}
+          <Link to="/akun/alamat" className="font-semibold text-[#0f766e] hover:underline">
+            Tambah alamat
+          </Link>
+        </p>
+      ) : (
+        alamat.map((a) => (
+          <label
+            key={a.id}
+            className="mb-3.5 flex cursor-pointer items-start gap-3 rounded-xl border border-gray-200 bg-white px-[18px] py-4"
+          >
+            <input
+              type="radio"
+              name="alamat"
+              checked={pilih === a.id}
+              onChange={() => setPilih(a.id)}
+              className="mt-1 accent-[#0f766e]"
+            />
+            <span>
+              <strong>{a.penerima}</strong> · {a.telepon}
+              <br />
+              {a.alamat}
+            </span>
+          </label>
+        ))
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-3 py-3.5">
+        <strong className="text-lg text-gray-800">Total: {rupiah(total)}</strong>
+        <button
+          type="button"
+          onClick={buat}
+          className="cursor-pointer rounded-lg border border-transparent bg-[#0f766e] px-4 py-[9px] font-semibold text-white hover:bg-[#115e59]"
+        >
+          Buat Pesanan
+        </button>
       </div>
     </section>
   );
