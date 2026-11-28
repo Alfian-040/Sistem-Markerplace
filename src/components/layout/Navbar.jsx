@@ -36,8 +36,11 @@ export default function Navbar() {
   useEffect(() => setKata(q), [q]);
 
   const diBeranda = pathname === "/";
-  const tampilSearch =
-    diBeranda || pathname.startsWith("/produk/") || pathname.startsWith("/toko/");
+    const tampilSearch =
+    diBeranda ||
+    pathname === "/keranjang" ||
+    pathname.startsWith("/produk/") ||
+    pathname.startsWith("/toko/");
 
   const alamat = (nilai) => {
     const p = new URLSearchParams();
@@ -90,6 +93,13 @@ export default function Navbar() {
     : 0;
   const pembeli = pengguna?.peran === "pembeli";
   const username = pengguna ? (pengguna.username ?? pengguna.email.split("@")[0]) : "";
+
+  // penjual memakai foto toko; peran lain memakai foto profil
+  const fotoAkun = pengguna
+    ? pengguna.peran === "penjual"
+      ? (pengguna.fotoToko ?? pengguna.foto)
+      : pengguna.foto
+    : "";
 
   return (
     <header className="sticky top-0 z-10 border-b border-gray-200 bg-white">
@@ -186,8 +196,8 @@ export default function Navbar() {
                 className="inline-flex cursor-pointer items-center gap-2 rounded-lg border-0 bg-transparent px-2 py-1.5 font-semibold text-gray-800 hover:bg-slate-100"
               >
                 <span className="grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-full bg-teal-100 text-[0.85rem] font-bold text-[#115e59]">
-                  {pengguna.foto ? (
-                    <img src={pengguna.foto} alt="" className="h-full w-full object-cover" />
+                  {fotoAkun ? (
+                    <img src={fotoAkun} alt="" className="h-full w-full object-cover" />
                   ) : (
                     username[0].toUpperCase()
                   )}

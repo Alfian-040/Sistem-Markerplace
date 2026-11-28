@@ -1,47 +1,14 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import Avatar from "../../components/common/Avatar";
 import Field from "../../components/common/Field";
+import FormUbahPassword from "../../components/common/FormUbahPassword";
 import { useStore } from "../../context/Store";
 
 const REGEX_USERNAME = /^[a-zA-Z0-9._]{3,20}$/;
 const hariIni = new Date().toISOString().slice(0, 10);
-const MAKS_FOTO_KB = 500; // ubah angka ini untuk mengganti batas ukuran foto
-
-// Potong persegi dari tengah, kecilkan ke 256px, simpan sebagai JPEG ringan
-const olahFoto = (file) =>
-  new Promise((ok, gagal) => {
-    const baca = new FileReader();
-    baca.onerror = gagal;
-    baca.onload = () => {
-      const img = new Image();
-      img.onerror = gagal;
-      img.onload = () => {
-        const sisi = Math.min(img.width, img.height);
-        const kanvas = document.createElement("canvas");
-        kanvas.width = kanvas.height = 256;
-        kanvas
-          .getContext("2d")
-          .drawImage(
-            img,
-            (img.width - sisi) / 2,
-            (img.height - sisi) / 2,
-            sisi,
-            sisi,
-            0,
-            0,
-            256,
-            256,
-          );
-        ok(kanvas.toDataURL("image/jpeg", 0.85));
-      };
-      img.src = baca.result;
-    };
-    baca.readAsDataURL(file);
-  });
 
 // Profil Saya khusus penjual (data pribadi pemilik toko).
-// Nomor telepon dan alamat usaha diatur di Profil Toko.
+// Nomor telepon, alamat usaha, dan foto toko diatur di Profil Toko.
 export default function ProfilSaya() {
   const { pengguna, aksi } = useStore();
   const [form, setForm] = useState({
@@ -49,11 +16,9 @@ export default function ProfilSaya() {
     nama: pengguna.nama || "",
     gender: pengguna.gender || "",
     tglLahir: pengguna.tglLahir || "",
-    foto: pengguna.foto || "",
   });
   const [errors, setErrors] = useState({});
   const [pesan, setPesan] = useState("");
-  const inputFoto = useRef(null);
 
   const ubah = (e) => {
     const { name, value } = e.target;
@@ -62,33 +27,13 @@ export default function ProfilSaya() {
     setPesan("");
   };
 
-  const pilihFoto = async (e) => {
-    const file = e.target.files[0];
-    e.target.value = "";
-    if (!file) return;
-    if (!["image/jpeg", "image/png"].includes(file.type))
-      return setErrors((x) => ({ ...x, foto: "Format foto harus JPEG atau PNG." }));
-    if (file.size > MAKS_FOTO_KB * 1024)
-      return setErrors((x) => ({
-        ...x,
-        foto: `Ukuran foto maksimal ${MAKS_FOTO_KB} KB.`,
-      }));
-    try {
-      const foto = await olahFoto(file);
-      setForm((f) => ({ ...f, foto }));
-      setErrors((x) => ({ ...x, foto: undefined }));
-      setPesan("");
-    } catch {
-      setErrors((x) => ({ ...x, foto: "Foto tidak dapat dibaca. Coba file lain." }));
-    }
-  };
-
   const simpan = (e) => {
     e.preventDefault();
     const er = {};
     if (!form.nama.trim()) er.nama = "Nama wajib diisi.";
     if (form.username.trim() && !REGEX_USERNAME.test(form.username.trim()))
-      er.username = "Username 3–20 karakter: huruf, angka, titik, atau garis bawah.";
+      er.username =
+        "Username 3–20 karakter: huruf, angka, titik, atau garis bawah.";
     if (form.tglLahir && form.tglLahir > hariIni)
       er.tglLahir = "Tanggal lahir tidak boleh di masa depan.";
     setErrors(er);
@@ -99,7 +44,6 @@ export default function ProfilSaya() {
       nama: form.nama.trim(),
       gender: form.gender,
       tglLahir: form.tglLahir,
-      foto: form.foto,
     });
     if (r.pesan) return setErrors({ username: r.pesan });
     setPesan("Profil berhasil disimpan.");
@@ -108,26 +52,28 @@ export default function ProfilSaya() {
   const props = { form, errors, onChange: ubah };
 
   return (
-    <form
-      onSubmit={simpan}
-      noValidate
-      className="mb-3.5 flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white px-[18px] py-4"
-    >
-      <h1 className="mb-1 text-[1.6rem] font-bold text-gray-800">Profil Saya</h1>
-      <p className="mb-2.5 text-[0.9rem] text-gray-500">
-        Kelola informasi profil Anda untuk mengontrol dan mengamankan akun.
-      </p>
-      {pesan && (
-        <p
-          role="status"
-          className="mb-4 rounded-lg border border-green-200 bg-green-50 px-3 py-2.5 text-[0.92rem] text-green-800"
-        >
-          {pesan}
+    <div>
+      <form
+        onSubmit={simpan}
+        noValidate
+        className="mb-3.5 flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white px-[18px] py-4"
+      >
+        <h1 className="mb-1 text-[1.6rem] font-bold text-gray-800">
+          Profil Saya
+        </h1>
+        <p className="mb-2.5 text-[0.9rem] text-gray-500">
+          Kelola informasi profil Anda untuk mengontrol dan mengamankan akun.
         </p>
-      )}
+        {pesan && (
+          <p
+            role="status"
+            className="mb-4 rounded-lg border border-green-200 bg-green-50 px-3 py-2.5 text-[0.92rem] text-green-800"
+          >
+            {pesan}
+          </p>
+        )}
 
-      <div className="grid grid-cols-1 gap-8 rounded-xl border border-gray-200 bg-white p-6 md:grid-cols-[1fr_240px]">
-        <div>
+        <div className="rounded-xl border border-gray-200 bg-white p-6">
           <Field
             label="Username"
             name="username"
@@ -146,15 +92,21 @@ export default function ProfilSaya() {
             onChange={() => {}}
           />
           <p className="mb-2.5 text-[0.9rem] text-gray-500">
-            Nomor telepon dan alamat usaha diatur di{" "}
-            <Link to="/penjual/toko" className="font-semibold text-[#0f766e] hover:underline">
+            Nomor telepon, alamat usaha, dan foto toko diatur di{" "}
+            <Link
+              to="/penjual/toko"
+              className="font-semibold text-[#0f766e] hover:underline"
+            >
               Profil Toko
             </Link>
             .
           </p>
 
           <div className="mb-3.5 flex flex-col gap-1.5">
-            <label id="lbl-gender" className="text-[0.92rem] font-semibold text-gray-800">
+            <label
+              id="lbl-gender"
+              className="text-[0.92rem] font-semibold text-gray-800"
+            >
               Jenis kelamin
             </label>
             <div
@@ -166,7 +118,10 @@ export default function ProfilSaya() {
                 ["L", "Laki-laki"],
                 ["P", "Perempuan"],
               ].map(([v, l]) => (
-                <label key={v} className="inline-flex cursor-pointer items-center gap-1.5 text-sm">
+                <label
+                  key={v}
+                  className="inline-flex cursor-pointer items-center gap-1.5 text-sm"
+                >
                   <input
                     type="radio"
                     name="gender"
@@ -182,7 +137,10 @@ export default function ProfilSaya() {
           </div>
 
           <div className="mb-3.5 flex flex-col gap-1.5">
-            <label htmlFor="tglLahir" className="text-[0.92rem] font-semibold text-gray-800">
+            <label
+              htmlFor="tglLahir"
+              className="text-[0.92rem] font-semibold text-gray-800"
+            >
               Tanggal lahir
             </label>
             <input
@@ -200,7 +158,9 @@ export default function ProfilSaya() {
               }`}
             />
             {errors.tglLahir && (
-              <span className="text-[0.85rem] text-red-700">{errors.tglLahir}</span>
+              <span className="text-[0.85rem] text-red-700">
+                {errors.tglLahir}
+              </span>
             )}
           </div>
 
@@ -211,46 +171,8 @@ export default function ProfilSaya() {
             Simpan
           </button>
         </div>
-
-        <div className="order-first flex flex-col items-center gap-3 border-b border-gray-200 pb-5 text-center md:order-none md:border-r-0 md:border-b-0 md:border-l md:border-gray-200 md:pr-0 md:pb-0 md:pl-6">
-          <Avatar foto={form.foto} size={110} nama={pengguna.namaToko} />
-          <input
-            ref={inputFoto}
-            type="file"
-            accept="image/jpeg,image/png"
-            hidden
-            onChange={pilihFoto}
-            aria-label="Pilih foto profil"
-          />
-          <button
-            type="button"
-            onClick={() => inputFoto.current.click()}
-            className="cursor-pointer rounded-lg border border-[#0f766e] bg-white px-3 py-[5px] text-[0.85rem] font-semibold text-[#0f766e] hover:bg-teal-50"
-          >
-            Pilih Foto
-          </button>
-          {form.foto && (
-            <button
-              type="button"
-              onClick={() => {
-                setForm((f) => ({ ...f, foto: "" }));
-                setPesan("");
-              }}
-              className="cursor-pointer rounded-lg border border-transparent bg-transparent px-3 py-[5px] text-[0.85rem] font-semibold text-gray-800 hover:bg-slate-100"
-            >
-              Hapus Foto
-            </button>
-          )}
-          {errors.foto && <span className="text-[0.85rem] text-red-700">{errors.foto}</span>}
-          <span className="text-xs text-gray-500">
-            Ukuran maksimal {MAKS_FOTO_KB} KB.
-            <br />
-            Format: JPEG atau PNG.
-            <br />
-            Foto ini juga tampil sebagai foto toko.
-          </span>
-        </div>
-      </div>
-    </form>
+      </form>
+      <FormUbahPassword />
+    </div>
   );
 }

@@ -1,30 +1,25 @@
-# LOKALO (frontend lengkap)
+# Panduan Menjalankan Proyek (Windows & macOS)
 
-Sistem Informasi Marketplace Berbasis Web untuk Mendukung Digitalisasi Penjualan Produk UMKM.
-Frontend React + Vite. Data disimpan di localStorage browser (backend menyusul).
+## Persiapan Awal
+1. Pastikan **Node.js** (disarankan v20 atau v22+) sudah terpasang.
+2. **Jangan menyalin folder `node_modules` antar OS** (misalnya dari Windows ke macOS). Selalu pasang dependensi sesuai OS masing-masing:
+   ```bash
+   npm install
+   ```
+3. Jalankan server pengembangan:
+   ```bash
+   npm run dev
+   ```
 
-## Menjalankan
-
-    npm install
-    npm run dev
-
-Buka alamat yang tertulis di Terminal (sesuai pengaturan proyek: http://localhost:5174).
-
-## Akun untuk masuk
-
-| Role | Email | Password |
-|---|---|---|
-| Pemilik Marketplace | pemilik@pasarumkm.id | pemilik123 |
-| Penjual (aktif) | sari@dapurbusari.id | penjual123 |
-| Penjual (menunggu persetujuan) | joko@anyaman.id | penjual123 |
-| Pembeli | budi@mail.com | pembeli123 |
-
-## Mengembalikan data awal
-
-Buka DevTools browser > Application > Local Storage, hapus kunci yang diawali "pasarumkm-", lalu muat ulang.
-
-## Catatan Windows
-
-Prasyarat: Node.js LTS (https://nodejs.org). Jalankan perintah di PowerShell atau Command Prompt
-dari dalam folder proyek. Folder `node_modules` sengaja tidak disertakan (berisi biner macOS),
-jadi `npm install` wajib dijalankan sekali.
+## Alur Kerja Tim di Git
+- Sebelum mulai mengerjakan fitur/perbaikan, ambil pembaruan terbaru:
+  ```bash
+  git pull
+  ```
+- Setelah selesai mengubah kode, periksa status, *commit*, lalu *push*:
+  ```bash
+  git status
+  git add .
+  git commit -m "pesan perubahan"
+  git push
+  ```

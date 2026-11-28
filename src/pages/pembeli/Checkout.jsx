@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import Tabel from "../../components/common/Tabel";
 import { useStore } from "../../context/Store";
 import { rupiah } from "../../utils/format";
@@ -7,30 +7,43 @@ import { rupiah } from "../../utils/format";
 export default function Checkout() {
   const { db, pengguna, keranjang, aksi } = useStore();
   const navigate = useNavigate();
+  const location = useLocation();
   const [params] = useSearchParams();
   const alamat = db.alamat.filter((a) => a.pembeliId === pengguna.id);
   const [pilih, setPilih] = useState(alamat[0]?.id ?? null);
   const [pesan, setPesan] = useState("");
+
+  const selectedProductIds = Array.isArray(location.state?.selectedProductIds)
+    ? location.state.selectedProductIds
+    : null;
 
   const beliId = Number(params.get("beli")) || null;
   const produkLangsung = beliId ? db.produk.find((p) => p.id === beliId) : null;
   const jumlahLangsung = produkLangsung
     ? Math.min(Math.max(Number(params.get("jumlah")) || 1, 1), produkLangsung.stok)
     : 0;
+
   const items = beliId
     ? produkLangsung && jumlahLangsung > 0
       ? [{ produk: produkLangsung, jumlah: jumlahLangsung }]
       : []
-    : keranjang;
+    : selectedProductIds
+      ? keranjang.filter((i) => selectedProductIds.includes(i.produk.id))
+      : keranjang;
+
   const total = items.reduce((t, i) => t + i.produk.harga * i.jumlah, 0);
 
   if (items.length === 0) {
     return (
       <section className="mx-auto w-[min(1120px,100%-32px)] py-8 pb-14">
         <p className="rounded-xl border border-dashed border-gray-200 bg-white px-5 py-10 text-center text-gray-500">
-          {beliId ? "Produk tidak tersedia atau stok habis." : "Keranjang kosong."}{" "}
-          <Link to="/" className="font-semibold text-[#0f766e] hover:underline">
-            Belanja dulu
+          {beliId
+            ? "Produk tidak tersedia atau stok habis."
+            : selectedProductIds
+              ? "Tidak ada produk yang dipilih dari keranjang."
+              : "Keranjang kosong."}{" "}
+          <Link to={selectedProductIds ? "/keranjang" : "/"} className="font-semibold text-[#0f766e] hover:underline">
+            {selectedProductIds ? "Kembali ke keranjang" : "Belanja dulu"}
           </Link>
         </p>
       </section>
@@ -38,10 +51,16 @@ export default function Checkout() {
   }
 
   const buat = () => {
-    const r = aksi.buatPesanan(
-      pilih,
-      beliId ? { produkId: beliId, jumlah: jumlahLangsung } : undefined,
-    );
+    const langsung = beliId
+      ? { produkId: beliId, jumlah: jumlahLangsung }
+      : selectedProductIds
+        ? {
+            items: items.map((i) => ({ produkId: i.produk.id, jumlah: i.jumlah })),
+            hapusDariKeranjang: true,
+          }
+        : undefined;
+
+    const r = aksi.buatPesanan(pilih, langsung);
     if (r.pesan) return setPesan(r.pesan);
     navigate(`/pembayaran/${r.ids.join(",")}`);
   };

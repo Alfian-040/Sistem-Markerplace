@@ -68,7 +68,7 @@ export default function Toko() {
       </Link>
 
       <div className="mt-4 flex flex-col items-start gap-5 overflow-hidden rounded-xl border border-gray-200 bg-white p-5 md:flex-row md:items-center">
-        <Avatar foto={toko.foto} size={84} nama={toko.namaToko} />
+        <Avatar foto={toko.fotoToko ?? toko.foto} size={84} nama={toko.namaToko} />
         <div>
           <h1 className="mb-1 text-[1.4rem] font-bold text-gray-800">{toko.namaToko}</h1>
           {toko.deskripsi && <p className="mb-0.5 text-gray-800">{toko.deskripsi}</p>}

@@ -23,6 +23,15 @@ export function StoreProvider({ children }) {
   const [baruKeluar, setBaruKeluar] = useState(false);
   const lokasi = useLocation();
 
+  // BARU (1/3): notifikasi singkat (toast) di layar, hilang sendiri setelah 2,5 detik
+  const [toast, setToast] = useState(null);
+  const tampilToast = (pesan, jenis = "sukses") => setToast({ id: uid(), pesan, jenis });
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 2500);
+    return () => clearTimeout(t);
+  }, [toast]);
+
   useEffect(() => localStorage.setItem(KEY, JSON.stringify(db)), [db]);
   useEffect(() => {
     if (baruKeluar && lokasi.pathname === "/") setBaruKeluar(false);
@@ -148,17 +157,25 @@ export function StoreProvider({ children }) {
       ubah((d) => ({ produk: p.id ? d.produk.map((x) => (x.id === p.id ? p : x)) : [...d.produk, { ...p, id: uid() }] })),
     hapusProduk: (id) => ubah((d) => ({ produk: d.produk.filter((p) => p.id !== id) })),
 
-    // jumlah bawaan 1 (Beranda tetap bisa memanggil tanpa argumen kedua), dibatasi stok
-    tambahKeranjang: (p, jumlah = 1) =>
+    // BARU (2/3): jumlah bawaan 1 (Beranda tetap bisa memanggil tanpa argumen kedua), dibatasi stok.
+    // Menampilkan notifikasi setiap kali produk ditambahkan.
+    tambahKeranjang: (p, jumlah = 1) => {
+      const sudah = (db.keranjang[userId] || []).find((i) => i.produkId === p.id)?.jumlah ?? 0;
+      if (Math.min(sudah + jumlah, p.stok) <= sudah) {
+        tampilToast("Jumlah di keranjang sudah mencapai stok.", "info");
+        return;
+      }
       setKeranjang((k) => {
         const ada = k.find((i) => i.produkId === p.id);
-        const sudah = ada ? ada.jumlah : 0;
-        const baru = Math.min(sudah + jumlah, p.stok);
-        if (baru <= sudah) return k;
+        const lama = ada ? ada.jumlah : 0;
+        const baru = Math.min(lama + jumlah, p.stok);
+        if (baru <= lama) return k;
         return ada
           ? k.map((i) => (i.produkId === p.id ? { ...i, jumlah: baru } : i))
           : [...k, { produkId: p.id, jumlah: baru }];
-      }),
+      });
+      tampilToast("Produk telah ditambahkan ke keranjang belanja.");
+    },
     ubahJumlah: (produkId, jumlah) =>
       setKeranjang((k) => k.map((i) => (i.produkId === produkId ? { ...i, jumlah } : i))),
     hapusKeranjang: (produkId) => setKeranjang((k) => k.filter((i) => i.produkId !== produkId)),
@@ -169,10 +186,10 @@ export function StoreProvider({ children }) {
       })),
     hapusAlamat: (id) => ubah((d) => ({ alamat: d.alamat.filter((a) => a.id !== id) })),
 
-    // langsung = { produkId, jumlah } untuk "Beli Sekarang"; tanpa itu, pesanan dibuat dari keranjang
+    // langsung = { produkId, jumlah } untuk "Beli Sekarang" atau { items, hapusDariKeranjang: true } untuk item terpilih di keranjang
     buatPesanan(alamatId, langsung) {
       const k = langsung
-        ? [{ produkId: langsung.produkId, jumlah: langsung.jumlah }]
+        ? langsung.items || [{ produkId: langsung.produkId, jumlah: langsung.jumlah }]
         : db.keranjang[userId] || [];
       const al = db.alamat.find((a) => a.id === alamatId);
       if (!al) return { pesan: "Pilih alamat pengiriman terlebih dahulu." };
@@ -182,8 +199,7 @@ export function StoreProvider({ children }) {
         return !p || p.stok < i.jumlah;
       });
       if (kurang) {
-        // pembelian langsung: keranjang tidak disentuh
-        if (!langsung) {
+        if (!langsung || langsung.hapusDariKeranjang) {
           setKeranjang((lama) =>
             lama
               .map((i) => {
@@ -206,14 +222,21 @@ export function StoreProvider({ children }) {
         alamat: `${al.penerima}, ${al.telepon}, ${al.alamat}`,
         status: "menunggu_pembayaran", dibayar: false, tanggal: sekarang(),
       }));
+      const dipesanIds = new Set(k.map((i) => i.produkId));
+      const keranjangBaru = langsung
+        ? langsung.hapusDariKeranjang
+          ? (db.keranjang[userId] || []).filter((i) => !dipesanIds.has(i.produkId))
+          : db.keranjang[userId] || []
+        : [];
       ubah((d) => ({
         pesanan: [...d.pesanan, ...baru],
         produk: d.produk.map((p) => {
           const i = k.find((x) => x.produkId === p.id);
           return i ? { ...p, stok: p.stok - i.jumlah } : p;
         }),
-        // keranjang hanya dikosongkan kalau checkout dari keranjang
-        keranjang: langsung ? d.keranjang : { ...d.keranjang, [userId]: [] },
+        keranjang: langsung && !langsung.hapusDariKeranjang
+          ? d.keranjang
+          : { ...d.keranjang, [userId]: keranjangBaru },
       }));
       return { ids: baru.map((b) => b.id) };
     },
@@ -259,5 +282,12 @@ export function StoreProvider({ children }) {
       ubah((d) => ({ notif: d.notif.map((n) => (n.userId === userId ? { ...n, dibaca: true } : n)) })),
   };
 
-  return <Ctx.Provider value={{ db, pengguna, keranjang, aksi, baruKeluar }}>{children}</Ctx.Provider>;
+  // BARU (3/3): toast dan tutupToast ikut dibagikan ke komponen <Toast />
+  return (
+    <Ctx.Provider
+      value={{ db, pengguna, keranjang, aksi, baruKeluar, toast, tutupToast: () => setToast(null) }}
+    >
+      {children}
+    </Ctx.Provider>
+  );
 }

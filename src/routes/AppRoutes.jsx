@@ -14,7 +14,6 @@ import Pembayaran from "../pages/pembeli/Pembayaran";
 import PesananSaya from "../pages/pembeli/PesananSaya";
 import Notifikasi from "../pages/pembeli/Notifikasi";
 import ProfilSaya from "../pages/pembeli/ProfilSaya";
-import UbahPassword from "../pages/pembeli/UbahPassword";
 import DashboardPenjual from "../pages/penjual/DashboardPenjual";
 import ProfilToko from "../pages/penjual/ProfilToko";
 import ProfilSayaPenjual from "../pages/penjual/ProfilSaya";
@@ -39,7 +38,6 @@ function Guard({ peran, children }) {
 const menuAkun = [
   { to: "/akun", label: "Profil Saya", end: true },
   { to: "/akun/alamat", label: "Alamat" },
-  { to: "/akun/password", label: "Ubah Password" },
 ];
 const menuPenjual = [
   { to: "/penjual", label: "Beranda", end: true },
@@ -49,7 +47,6 @@ const menuPenjual = [
   { to: "/penjual/riwayat", label: "Riwayat Transaksi" },
   { to: "/penjual/toko", label: "Profil Toko" },
   { to: "/penjual/akun", label: "Profil Saya" },
-  { to: "/penjual/password", label: "Ubah Password" },
 ];
 const menuPemilik = [
   { to: "/pemilik", label: "Dashboard", end: true },
@@ -79,7 +76,8 @@ export default function AppRoutes() {
         <Route path="/akun" element={<LayoutDashboard judul="Akun Saya" menu={menuAkun} />}>
           <Route index element={<ProfilSaya />} />
           <Route path="alamat" element={<Alamat />} />
-          <Route path="password" element={<UbahPassword />} />
+          {/* Ubah Password sekarang ada di halaman Profil Saya */}
+          <Route path="password" element={<Navigate to="/akun" replace />} />
         </Route>
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/pembayaran/:ids" element={<Pembayaran />} />
@@ -96,7 +94,8 @@ export default function AppRoutes() {
         <Route path="pesanan" element={<KelolaPesanan />} />
         <Route path="riwayat" element={<RiwayatTransaksi />} />
         <Route path="akun" element={<ProfilSayaPenjual />} />
-        <Route path="password" element={<UbahPassword />} />
+        {/* Ubah Password sekarang ada di halaman Profil Saya */}
+        <Route path="password" element={<Navigate to="/penjual/akun" replace />} />
       </Route>
 
       <Route path="/pemilik" element={<Guard peran="pemilik"><LayoutDashboard judul="Pemilik Marketplace" menu={menuPemilik} /></Guard>}>

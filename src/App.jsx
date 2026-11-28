@@ -1,6 +1,7 @@
 import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
 import HeaderBelanja from "./components/layout/HeaderBelanja";
+import Toast from "./components/common/Toast";
 import AppRoutes from "./routes/AppRoutes";
 
 function App() {
@@ -12,6 +13,7 @@ function App() {
         <AppRoutes />
       </main>
       <Footer />
+      <Toast />
     </>
   );
 }

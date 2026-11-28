@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useStore } from "../../context/Store";
-import Field from "../../components/common/Field";
+import Field from "./Field";
 
 const kosong = { lama: "", baru: "", konfirmasi: "" };
 
-export default function UbahPassword() {
+// Kartu "Ubah Password" — dipakai di halaman Profil Saya (pembeli & penjual).
+// Berupa <form> sendiri, terpisah dari form profil.
+export default function FormUbahPassword() {
   const { aksi } = useStore();
   const [form, setForm] = useState(kosong);
   const [errors, setErrors] = useState({});
@@ -37,8 +39,15 @@ export default function UbahPassword() {
   const props = { form, errors, onChange };
 
   return (
-    <div>
-      <h1 className="mb-3 text-[1.6rem] font-bold text-gray-800">Ubah Password</h1>
+    <form
+      onSubmit={submit}
+      noValidate
+      className="mb-3.5 flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white px-[18px] py-4"
+    >
+      <h2 className="mb-1 text-[1.3rem] font-bold text-gray-800">Ubah Password</h2>
+      <p className="mb-2.5 text-[0.9rem] text-gray-500">
+        Gunakan password yang kuat dan jangan dibagikan ke siapa pun.
+      </p>
       {pesan && (
         <p
           role="status"
@@ -47,11 +56,8 @@ export default function UbahPassword() {
           {pesan}
         </p>
       )}
-      <form
-        onSubmit={submit}
-        noValidate
-        className="mb-3.5 flex max-w-[420px] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white p-5"
-      >
+
+      <div className="max-w-[420px] rounded-xl border border-gray-200 bg-white p-6">
         <Field label="Password saat ini" name="lama" type="password" {...props} />
         <Field
           label="Password baru"
@@ -70,9 +76,9 @@ export default function UbahPassword() {
           type="submit"
           className="cursor-pointer rounded-lg border border-transparent bg-[#0f766e] px-4 py-[9px] font-semibold text-white hover:bg-[#115e59]"
         >
-          Simpan
+          Ubah Password
         </button>
-      </form>
-    </div>
+      </div>
+    </form>
   );
 }
