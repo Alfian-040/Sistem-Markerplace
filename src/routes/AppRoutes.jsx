@@ -26,11 +26,17 @@ import VerifikasiPenjual from "../pages/pemilik/VerifikasiPenjual";
 import KelolaPengguna from "../pages/pemilik/KelolaPengguna";
 import KelolaKategori from "../pages/pemilik/KelolaKategori";
 import MonitoringTransaksi from "../pages/pemilik/MonitoringTransaksi";
+import PengaturanKomisi from "../pages/pemilik/PengaturanKomisi";
 
 // Penjaga halaman per role (NFR01)
 function Guard({ peran, children }) {
-  const { pengguna, baruKeluar } = useStore();
+  const { pengguna, baruKeluar, sesiSiap } = useStore();
+
+  // Tunggu pemulihan JWT selesai
+  if (!sesiSiap) return null;
+
   if (pengguna?.peran === peran) return children;
+
   // habis keluar: ke Beranda; belum pernah masuk: ke halaman Masuk
   return <Navigate to={baruKeluar ? "/" : "/masuk"} replace />;
 }
@@ -54,6 +60,7 @@ const menuPemilik = [
   { to: "/pemilik/pengguna", label: "Kelola Pengguna" },
   { to: "/pemilik/kategori", label: "Kelola Kategori" },
   { to: "/pemilik/transaksi", label: "Monitoring Transaksi" },
+  { to: "/pemilik/pengaturan-komisi", label: "Pengaturan Komisi" },
 ];
 
 export default function AppRoutes() {
@@ -104,6 +111,7 @@ export default function AppRoutes() {
         <Route path="pengguna" element={<KelolaPengguna />} />
         <Route path="kategori" element={<KelolaKategori />} />
         <Route path="transaksi" element={<MonitoringTransaksi />} />
+        <Route path="pengaturan-komisi" element={<PengaturanKomisi />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

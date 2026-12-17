@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import AuthLayout from "../../components/layout/AuthLayout";
@@ -18,10 +19,19 @@ const formAwal = {
 
 const validasiToko = (form) => {
   const e = {};
-  if (!form.namaToko.trim()) e.namaToko = "Nama toko wajib diisi.";
-  if (!/^(\+62|62|0)8[0-9]{8,12}$/.test(form.telepon.replace(/[\s-]/g, "")))
+
+  if (!form.namaToko.trim()) {
+    e.namaToko = "Nama toko wajib diisi.";
+  }
+
+  if (!/^(\+62|62|0)8[0-9]{8,12}$/.test(form.telepon.replace(/[\s-]/g, ""))) {
     e.telepon = "Nomor telepon tidak valid, contoh 081234567890.";
-  if (!form.alamat.trim()) e.alamat = "Alamat toko wajib diisi.";
+  }
+
+  if (!form.alamat.trim()) {
+    e.alamat = "Alamat toko wajib diisi.";
+  }
+
   return e;
 };
 
@@ -97,16 +107,24 @@ const Promo = () => (
     <h2 className="mb-3 text-[clamp(1.8rem,3.2vw,2.4rem)] leading-[1.15] font-bold text-[#0f766e]">
       {PROMO.judul}
     </h2>
+
     <p className="mb-6 text-[1.05rem] text-gray-500">{PROMO.intro}</p>
+
     <ul className="m-0 flex list-none flex-col gap-[18px] p-0">
       {PROMO.poin.map((p) => (
         <li key={p.judul} className="flex items-start gap-3.5">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-teal-100 text-[#0f766e]">
             {p.ikon}
           </span>
+
           <div>
-            <strong className="mb-0.5 block text-[1.02rem] text-gray-800">{p.judul}</strong>
-            <p className="text-[0.93rem] leading-[1.45] text-gray-500">{p.teks}</p>
+            <strong className="mb-0.5 block text-[1.02rem] text-gray-800">
+              {p.judul}
+            </strong>
+
+            <p className="text-[0.93rem] leading-[1.45] text-gray-500">
+              {p.teks}
+            </p>
           </div>
         </li>
       ))}
@@ -118,26 +136,43 @@ function DaftarPenjual() {
   const { db, aksi } = useStore();
   const akun = db.akun;
   const onDaftar = aksi.daftar;
+
   const [form, setForm] = useState(formAwal);
   const [errors, setErrors] = useState({});
   const [terdaftar, setTerdaftar] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-    setErrors((prev) => ({ ...prev, [name]: undefined }));
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+
+    setErrors((prev) => ({
+      ...prev,
+      [name]: undefined,
+      umum: undefined,
+    }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const hasil = { ...validasiAkun(form, akun), ...validasiToko(form) };
+
+    const hasil = {
+      ...validasiAkun(form, akun),
+      ...validasiToko(form),
+    };
+
     setErrors(hasil);
+
     if (Object.keys(hasil).length > 0) return;
 
+    setLoading(true);
+
     const akunBaru = {
-      id: Date.now(),
       peran: "penjual",
-      status: "menunggu",
       nama: form.nama.trim(),
       email: form.email.trim().toLowerCase(),
       password: form.password,
@@ -146,8 +181,17 @@ function DaftarPenjual() {
       alamat: form.alamat.trim(),
       deskripsi: form.deskripsi.trim(),
     };
-    onDaftar(akunBaru);
-    setTerdaftar(akunBaru);
+
+    try {
+      const hasilDaftar = await onDaftar(akunBaru);
+      setTerdaftar(hasilDaftar);
+    } catch (error) {
+      setErrors({
+        umum: error.message || "Pendaftaran gagal. Silakan coba lagi.",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (terdaftar) {
@@ -160,11 +204,16 @@ function DaftarPenjual() {
           >
             ✓
           </div>
-          <h1 className="text-[1.6rem] font-bold text-gray-800">Pendaftaran terkirim</h1>
+
+          <h1 className="text-[1.6rem] font-bold text-gray-800">
+            Pendaftaran terkirim
+          </h1>
+
           <p className="mt-2 mb-5 text-gray-500">
             Toko <strong>{terdaftar.namaToko}</strong> ({terdaftar.email}) menunggu persetujuan
             pemilik marketplace. Anda baru bisa masuk setelah akun disetujui.
           </p>
+
           <Link
             to="/"
             className="inline-block rounded-lg bg-[#0f766e] px-4 py-[9px] font-semibold text-white no-underline hover:bg-[#115e59]"
@@ -176,7 +225,11 @@ function DaftarPenjual() {
     );
   }
 
-  const props = { form, errors, onChange: handleChange };
+  const props = {
+    form,
+    errors,
+    onChange: handleChange,
+  };
 
   return (
     <AuthLayout kiri={<Promo />} kelas="items-start">
@@ -188,15 +241,24 @@ function DaftarPenjual() {
         <h1 className="mb-1.5 text-[1.6rem] font-bold text-gray-800">
           Daftar sebagai penjual
         </h1>
+
         <p className="mb-5 text-gray-500">
           Buka toko Anda di LOKALO. Pendaftaran akan diperiksa pemilik marketplace lebih dulu.
         </p>
 
+        {errors.umum && (
+          <p className="mb-3 text-sm text-red-600">
+            {errors.umum}
+          </p>
+        )}
+
         <h2 className="mt-[22px] mb-2.5 text-xs font-bold tracking-wider text-[#0f766e] uppercase">
           Akun
         </h2>
+
         <Field label="Nama pemilik toko" name="nama" {...props} />
         <Field label="Email" name="email" type="email" {...props} />
+
         <Field
           label="Password"
           name="password"
@@ -204,31 +266,59 @@ function DaftarPenjual() {
           hint="Minimal 8 karakter."
           {...props}
         />
-        <Field label="Konfirmasi password" name="konfirmasi" type="password" {...props} />
+
+        <Field
+          label="Konfirmasi password"
+          name="konfirmasi"
+          type="password"
+          {...props}
+        />
 
         <h2 className="mt-[22px] mb-2.5 text-xs font-bold tracking-wider text-[#0f766e] uppercase">
           Toko
         </h2>
+
         <Field label="Nama toko" name="namaToko" {...props} />
-        <Field label="Nomor telepon / WhatsApp" name="telepon" type="tel" {...props} />
+
+        <Field
+          label="Nomor telepon / WhatsApp"
+          name="telepon"
+          type="tel"
+          {...props}
+        />
+
         <Field label="Alamat toko" name="alamat" area {...props} />
-        <Field label="Deskripsi toko (opsional)" name="deskripsi" area {...props} />
+
+        <Field
+          label="Deskripsi toko (opsional)"
+          name="deskripsi"
+          area
+          {...props}
+        />
 
         <div className="mt-5 flex flex-col gap-3">
           <button
             type="submit"
-            className="w-full cursor-pointer rounded-lg border-0 bg-[#0f766e] px-4 py-[9px] font-semibold text-white hover:bg-[#115e59]"
+            disabled={loading}
+            className="w-full cursor-pointer rounded-lg border-0 bg-[#0f766e] px-4 py-[9px] font-semibold text-white hover:bg-[#115e59] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Kirim pendaftaran
+            {loading ? "Mengirim pendaftaran..." : "Kirim pendaftaran"}
           </button>
+
           <p className="text-center text-[0.92rem] text-gray-500">
             Sudah punya akun?{" "}
-            <Link to="/masuk" className="font-semibold text-[#0f766e] hover:underline">
+            <Link
+              to="/masuk"
+              className="font-semibold text-[#0f766e] hover:underline"
+            >
               Masuk
             </Link>
             {" · "}
             Ingin berbelanja?{" "}
-            <Link to="/daftar/pembeli" className="font-semibold text-[#0f766e] hover:underline">
+            <Link
+              to="/daftar/pembeli"
+              className="font-semibold text-[#0f766e] hover:underline"
+            >
               Daftar sebagai pembeli
             </Link>
           </p>
