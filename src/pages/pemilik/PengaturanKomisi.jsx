@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useStore } from "../../context/Store";
 import { rupiah } from "../../utils/format";
 import { KOMISI_AWAL, hitungKomisi } from "../../utils/komisi";
@@ -9,6 +9,11 @@ export default function PengaturanKomisi() {
   const { db, aksi } = useStore();
   const saatIni = db.pengaturan?.komisi ?? KOMISI_AWAL;
   const [nilai, setNilai] = useState(String(saatIni));
+
+  useEffect(() => {
+    setNilai(String(saatIni));
+  }, [saatIni]);
+
   const [err, setErr] = useState("");
   const [pesan, setPesan] = useState("");
 
@@ -17,9 +22,9 @@ export default function PengaturanKomisi() {
     nilai.trim() !== "" && Number.isFinite(angka) && angka >= 0 && angka <= 100;
   const komisiContoh = valid ? hitungKomisi(CONTOH, angka) : 0;
 
-  const simpan = (e) => {
+  const simpan = async (e) => {
     e.preventDefault();
-    const r = aksi.ubahKomisi(nilai);
+    const r = await aksi.ubahKomisi(nilai);
     if (r.pesan) {
       setPesan("");
       return setErr(r.pesan);
@@ -32,8 +37,9 @@ export default function PengaturanKomisi() {
     <>
       <h1 className="mb-3 text-[1.6rem] font-bold text-gray-800">Pengaturan Komisi</h1>
       <p className="mb-2.5 text-[0.9rem] text-gray-500">
-        Komisi dipotong dari total pesanan yang berstatus selesai. Perubahan hanya berlaku untuk
-        pesanan yang selesai setelah ini; pesanan yang sudah selesai tidak berubah.
+        Persentase komisi disimpan saat checkout. Perubahan pengaturan hanya berlaku untuk
+        pesanan baru setelah perubahan disimpan. Pesanan sebelumnya tetap menggunakan persentase
+        yang tersimpan saat checkout.
       </p>
 
       <form

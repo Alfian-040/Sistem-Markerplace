@@ -27,7 +27,7 @@ export default function ProfilSaya() {
     setPesan("");
   };
 
-  const simpan = (e) => {
+  const simpan = async (e) => {
     e.preventDefault();
     const er = {};
     if (!form.nama.trim()) er.nama = "Nama wajib diisi.";
@@ -39,17 +39,18 @@ export default function ProfilSaya() {
     setErrors(er);
     if (Object.keys(er).length) return;
 
-    const r = aksi.ubahProfil({
-      username: form.username.trim(),
-      nama: form.nama.trim(),
-      gender: form.gender,
-      tglLahir: form.tglLahir,
-    });
-    if (r.pesan) return setErrors({ username: r.pesan });
-    setPesan("Profil berhasil disimpan.");
-  };
+ const r = await aksi.ubahProfil({
+  username: form.username.trim(),
+  nama: form.nama.trim(),
+  gender: form.gender,
+  tglLahir: form.tglLahir,
+});
 
-  const props = { form, errors, onChange: ubah };
+if (r.pesan) return setErrors({ username: r.pesan });
+setPesan("Profil berhasil disimpan.");
+};
+
+const props = { form, errors, onChange: ubah };
 
   return (
     <div>

@@ -16,9 +16,11 @@ export default function KelolaPengguna() {
         {(a.status === "aktif" || a.status === "nonaktif") && (
           <button
             type="button"
-            onClick={() =>
-              aksi.ubahAkun(a.id, { status: a.status === "aktif" ? "nonaktif" : "aktif" })
-            }
+            onClick={async () => {
+              const statusBaru = a.status === "aktif" ? "nonaktif" : "aktif";
+              const hasil = await aksi.ubahAkun(a.id, { status: statusBaru });
+              window.alert(hasil?.pesan || "Status pengguna berhasil diperbarui.");
+            }}
             className="cursor-pointer rounded-lg border border-transparent bg-gray-100 px-3 py-[5px] text-[0.85rem] font-semibold text-gray-800 hover:bg-gray-200"
           >
             {a.status === "aktif" ? "Nonaktifkan" : "Aktifkan"}
@@ -26,7 +28,12 @@ export default function KelolaPengguna() {
         )}
         <button
           type="button"
-          onClick={() => window.confirm("Hapus pengguna ini?") && aksi.hapusAkun(a.id)}
+          onClick={async () => {
+            if (!window.confirm("Hapus pengguna ini?")) return;
+
+            const hasil = await aksi.hapusAkun(a.id);
+            window.alert(hasil?.pesan || "Proses penghapusan selesai.");
+          }}
           className="cursor-pointer rounded-lg border border-transparent bg-gray-100 px-3 py-[5px] text-[0.85rem] font-semibold text-gray-800 hover:bg-gray-200"
         >
           Hapus

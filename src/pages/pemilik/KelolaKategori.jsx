@@ -7,23 +7,38 @@ export default function KelolaKategori() {
   const [f, setF] = useState({ nama: "" });
   const [err, setErr] = useState("");
 
-  const simpan = (e) => {
+  const simpan = async (e) => {
     e.preventDefault();
+
     const nama = f.nama.trim();
+
     if (!nama) return setErr("Nama kategori wajib diisi.");
+
     if (
       db.kategori.some(
-        (k) => k.nama.toLowerCase() === nama.toLowerCase() && k.id !== f.id,
+        (k) =>
+          k.nama.toLowerCase() === nama.toLowerCase() &&
+          Number(k.id) !== Number(f.id)
       )
-    )
+    ) {
       return setErr("Kategori sudah ada.");
-    aksi.simpanKategori({ ...f, nama });
+    }
+
+    const pesan = await aksi.simpanKategori({ ...f, nama });
+
+    if (pesan) {
+      setErr(pesan);
+      return;
+    }
+
     setF({ nama: "" });
     setErr("");
   };
 
-  const hapus = (id) => {
-    if (window.confirm("Hapus kategori ini?")) setErr(aksi.hapusKategori(id));
+  const hapus = async (id) => {
+    if (window.confirm("Hapus kategori ini?")) {
+      setErr(await aksi.hapusKategori(id));
+    }
   };
 
   const rows = db.kategori.map((k) => [
@@ -33,6 +48,7 @@ export default function KelolaKategori() {
       <button
         type="button"
         onClick={() => {
+          console.log("Kategori dipilih:", k);
           setF(k);
           setErr("");
         }}

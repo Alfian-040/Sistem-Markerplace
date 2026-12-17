@@ -9,14 +9,21 @@ export default function KelolaKategoriToko() {
   const [lama, setLama] = useState(null); // nama yang sedang diubah
   const [err, setErr] = useState("");
 
-  const simpan = (e) => {
-    e.preventDefault();
-    const r = aksi.simpanKategoriToko(nama, lama);
-    if (r.pesan) return setErr(r.pesan);
-    setNama("");
-    setLama(null);
-    setErr("");
-  };
+
+const simpan = async (e) => {
+  e.preventDefault();
+
+  const r = await aksi.simpanKategoriToko(nama, lama);
+
+  if (r.pesan) {
+    return setErr(r.pesan);
+  }
+
+  setNama("");
+  setLama(null);
+  setErr("");
+};
+
 
   const hapus = (k) => {
     if (window.confirm(`Hapus kategori toko "${k}"? Produknya tidak ikut terhapus.`)) {
