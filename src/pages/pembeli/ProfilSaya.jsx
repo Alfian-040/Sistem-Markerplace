@@ -83,31 +83,26 @@ export default function ProfilSaya() {
     }
   };
 
-  const simpan = (e) => {
-    e.preventDefault();
-    const er = {};
-    if (!form.nama.trim()) er.nama = "Nama wajib diisi.";
-    if (form.username.trim() && !REGEX_USERNAME.test(form.username.trim()))
-      er.username = "Username 3–20 karakter: huruf, angka, titik, atau garis bawah.";
-    if (form.telepon.trim() && !REGEX_HP.test(form.telepon.replace(/[\s-]/g, "")))
-      er.telepon = "Nomor telepon tidak valid, contoh 081234567890.";
-    if (form.tglLahir && form.tglLahir > hariIni)
-      er.tglLahir = "Tanggal lahir tidak boleh di masa depan.";
-    setErrors(er);
-    if (Object.keys(er).length) return;
+  const simpan = async (e) => {
+  e.preventDefault();
 
-    const patch = {
-      username: form.username.trim(),
-      nama: form.nama.trim(),
-      gender: form.gender,
-      tglLahir: form.tglLahir,
-      foto: form.foto,
-      ...(penjual ? {} : { telepon: form.telepon.trim() }),
-    };
-    const r = aksi.ubahProfil(patch);
-    if (r.pesan) return setErrors({ username: r.pesan });
-    setPesan("Profil berhasil disimpan.");
+  const patch = {
+    username: form.username.trim(),
+    nama: form.nama.trim(),
+    telepon: form.telepon,
+    gender: form.gender,
+    tglLahir: form.tglLahir,
+    foto: form.foto,
   };
+
+  const hasil = await aksi.ubahProfil(patch);
+
+  if (hasil.pesan) {
+    return setErrors({ username: hasil.pesan });
+  }
+
+  setPesan("Profil berhasil disimpan.");
+};
 
   const props = { form, errors, onChange: ubah };
 

@@ -13,10 +13,19 @@ export default function Pembayaran() {
   const belum = daftar.filter((o) => o.status === "menunggu_pembayaran");
   const total = belum.reduce((t, o) => t + o.total, 0);
 
-  const bayar = () => {
-    belum.forEach((o) => aksi.bayar(o.id));
+
+  const bayar = async () => {
+    for (const o of belum) {
+      const hasil = await aksi.bayar(o.id);
+
+      if (hasil?.pesan) {
+        return;
+      }
+    }
+
     navigate("/pesanan");
   };
+
 
   return (
     <section className="mx-auto w-[min(1120px,100%-32px)] py-8 pb-14">

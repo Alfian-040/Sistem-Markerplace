@@ -12,6 +12,7 @@ export default function Checkout() {
   const alamat = db.alamat.filter((a) => a.pembeliId === pengguna.id);
   const [pilih, setPilih] = useState(alamat[0]?.id ?? null);
   const [pesan, setPesan] = useState("");
+  const [memproses, setMemproses] = useState(false);
 
   const selectedProductIds = Array.isArray(location.state?.selectedProductIds)
     ? location.state.selectedProductIds
@@ -50,19 +51,45 @@ export default function Checkout() {
     );
   }
 
-  const buat = () => {
-    const langsung = beliId
-      ? { produkId: beliId, jumlah: jumlahLangsung }
-      : selectedProductIds
-        ? {
-            items: items.map((i) => ({ produkId: i.produk.id, jumlah: i.jumlah })),
-            hapusDariKeranjang: true,
-          }
-        : undefined;
+  const buat = async () => {
+    if (memproses) return;
 
-    const r = aksi.buatPesanan(pilih, langsung);
-    if (r.pesan) return setPesan(r.pesan);
-    navigate(`/pembayaran/${r.ids.join(",")}`);
+    setMemproses(true);
+    setPesan("");
+
+    try {
+      const langsung = beliId
+        ? { produkId: beliId, jumlah: jumlahLangsung }
+        : selectedProductIds
+          ? {
+              items: items.map((i) => ({
+                produkId: i.produk.id,
+                jumlah: i.jumlah,
+              })),
+              hapusDariKeranjang: true,
+            }
+          : undefined;
+
+      const r = await aksi.buatPesanan(pilih, langsung);
+
+      if (r?.pesan) {
+        setPesan(r.pesan);
+        return;
+      }
+
+      if (!Array.isArray(r?.ids) || r.ids.length === 0) {
+        setPesan(
+          "Nomor pesanan tidak diterima. Periksa Pesanan Saya sebelum mencoba kembali."
+        );
+        return;
+      }
+
+      navigate(`/pembayaran/${r.ids.join(",")}`);
+    } catch (error) {
+      setPesan(error.message || "Gagal membuat pesanan.");
+    } finally {
+      setMemproses(false);
+    }
   };
 
   return (
@@ -125,9 +152,10 @@ export default function Checkout() {
         <button
           type="button"
           onClick={buat}
-          className="cursor-pointer rounded-lg border border-transparent bg-[#0f766e] px-4 py-[9px] font-semibold text-white hover:bg-[#115e59]"
+          disabled={memproses}
+          className="cursor-pointer rounded-lg border border-transparent bg-[#0f766e] px-4 py-[9px] font-semibold text-white hover:bg-[#115e59] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Buat Pesanan
+          {memproses ? "Membuat Pesanan..." : "Buat Pesanan"}
         </button>
       </div>
     </section>

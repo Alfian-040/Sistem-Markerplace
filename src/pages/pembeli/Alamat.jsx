@@ -15,7 +15,9 @@ const kosong = {
 
 export default function Alamat() {
   const { db, pengguna, aksi } = useStore();
-  const saya = db.alamat.filter((a) => a.pembeliId === pengguna.id);
+  const saya = db.alamat.filter(
+    (a) => Number(a.pembeliId) === Number(pengguna.id)
+  );
 
   const [form, setForm] = useState(kosong);
   const [err, setErr] = useState("");
@@ -110,7 +112,8 @@ export default function Alamat() {
     setForm((f) => ({ ...f, kodePos: d?.postal_code || "" }));
   };
 
-  const simpan = (e) => {
+
+  const simpan = async (e) => {
     e.preventDefault();
 
     if (
@@ -127,27 +130,77 @@ export default function Alamat() {
     }
 
     setMemuat(true);
-    aksi.simpanAlamat({
-      ...form,
-      penerima: form.penerima.trim(),
-      telepon: form.telepon.trim(),
-      alamat: `${form.alamat.trim()}, Kecamatan ${form.kecamatan}, ${form.kota}, ${form.provinsi}, ${form.kodePos}`,
+
+    try {
+      const berhasil = await aksi.simpanAlamat({
+        ...form,
+        penerima: form.penerima.trim(),
+        telepon: form.telepon.trim(),
+        alamat: `${form.alamat.trim()}, Kecamatan ${form.kecamatan}, ${form.kota}, ${form.provinsi}, ${form.kodePos}`,
+      });
+
+      if (berhasil) {
+        setForm(kosong);
+        setErr("");
+        setBukaForm(false);
+      }
+    } catch (error) {
+      setErr(error.message || "Gagal menyimpan alamat.");
+    } finally {
+      setMemuat(false);
+    }
+  };
+
+
+
+  const edit = async (a) => {
+    setForm({
+      ...kosong,
+      ...a,
+      alamat: a.alamat.split(", Kecamatan ")[0],
     });
-    setForm(kosong);
+
     setErr("");
-    setBukaForm(false);
-    setMemuat(false);
-  };
-
-  const edit = (a) => {
-    setForm({ ...kosong, ...a });
-    setErr("Untuk mengubah alamat, pilih kembali provinsi, kota, kecamatan, dan kode pos.");
     setBukaForm(true);
+    setMemuat(true);
+
+    try {
+      const dataProvinsi = await fetch(`${API}/provinces.json`).then((r) => r.json());
+      const daftarProvinsi = dataProvinsi.data || [];
+      setProvinsi(daftarProvinsi);
+
+      const p = daftarProvinsi.find((x) => x.name === a.provinsi);
+      if (!p) return;
+
+      const dataKota = await fetch(`${API}/regencies/${p.id}.json`).then((r) => r.json());
+      const daftarKota = dataKota.data || [];
+      setKota(daftarKota);
+
+      const k = daftarKota.find((x) => x.name === a.kota);
+      if (!k) return;
+
+      const dataKecamatan = await fetch(`${API}/districts/${k.id}.json`).then((r) => r.json());
+      const daftarKecamatan = dataKecamatan.data || [];
+      setKecamatan(daftarKecamatan);
+
+      const kec = daftarKecamatan.find((x) => x.name === a.kecamatan);
+      if (!kec) return;
+
+      const dataDesa = await fetch(`${API}/villages/${kec.id}.json`).then((r) => r.json());
+      setDesa(dataDesa.data || []);
+    } catch (error) {
+      setErr("Gagal memuat data wilayah alamat.");
+    } finally {
+      setMemuat(false);
+    }
   };
 
-  const hapus = (id) => {
-    if (window.confirm("Hapus alamat ini?")) aksi.hapusAlamat(id);
-  };
+
+  const hapus = async (id) => {
+  if (window.confirm("Hapus alamat ini?")) {
+    await aksi.hapusAlamat(id);
+  }
+};
 
   const kelasInput =
     "rounded-lg border border-slate-300 bg-white px-3 py-2 text-gray-800 outline-none focus:border-[#0f766e] disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-500";
