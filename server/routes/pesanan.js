@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 import pool from "../db.js";
 import { wajibMasuk, wajibPeran } from "../middleware/auth.js";
@@ -26,6 +25,7 @@ r.get(
           alamat,
           status,
           dibayar,
+          metode_pembayaran AS metodePembayaran,
           tanggal,
           resi,
           komisi_persen AS komisiPersen,
@@ -97,7 +97,7 @@ r.put(
          WHERE id = ?
            AND penjual_id = ?
            AND status = ?
-           AND dibayar = 1`,
+           AND (dibayar = 1 OR metode_pembayaran = 'COD')`,
         [
           "diproses",
           id,
@@ -180,7 +180,6 @@ r.put(
   }
 );
 
-
 // Pembeli mengonfirmasi pesanan telah diterima
 r.put(
   "/:id/selesai",
@@ -202,6 +201,10 @@ r.put(
            komisi_persen = COALESCE(komisi_persen, 5),
            komisi = ROUND(total * COALESCE(komisi_persen, 5) / 100),
            bersih = total - ROUND(total * COALESCE(komisi_persen, 5) / 100),
+           dibayar = CASE
+             WHEN metode_pembayaran = 'COD' THEN 1
+             ELSE dibayar
+           END,
            status = 'selesai'
          WHERE id = ?
            AND pembeli_id = ?
@@ -251,6 +254,7 @@ r.get(
           alamat,
           status,
           dibayar,
+          metode_pembayaran AS metodePembayaran,
           tanggal,
           resi,
           komisi_persen AS komisiPersen,
@@ -318,6 +322,7 @@ r.get("/", async (req, res) => {
         alamat,
         status,
         dibayar,
+        metode_pembayaran AS metodePembayaran,
         tanggal,
         resi,
         komisi_persen AS komisiPersen,
@@ -383,7 +388,8 @@ r.put("/:id/bayar", async (req, res) => {
        SET status = ?, dibayar = 1
        WHERE id = ?
          AND pembeli_id = ?
-         AND status = ?`,
+         AND status = ?
+         AND metode_pembayaran IN ('BCA', 'BNI', 'BRI')`,
       [
         "menunggu_konfirmasi",
         id,
@@ -424,7 +430,16 @@ r.post("/", async (req, res) => {
       items = [],
       langsung = false,
       hapusDariKeranjang = true,
+      metodePembayaran,
     } = req.body;
+
+    const metodeValid = ["BCA", "BNI", "BRI", "COD"];
+
+    if (!metodeValid.includes(metodePembayaran)) {
+      return res.status(400).json({
+        pesan: "Metode pembayaran tidak valid.",
+      });
+    }
 
     if (!alamatId || !Array.isArray(items) || items.length === 0) {
       return res.status(400).json({
@@ -544,12 +559,17 @@ r.post("/", async (req, res) => {
         .filter(Boolean)
         .join(", ");
 
+      const statusAwal =
+        metodePembayaran === "COD"
+          ? "menunggu_konfirmasi"
+          : "menunggu_pembayaran";
+
       await connection.query(
         `INSERT INTO pesanan
           (id, pembeli_id, penjual_id, items, total,
-           alamat, status, dibayar, tanggal, resi,
-           komisi_persen, komisi, bersih)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+           alamat, status, dibayar, metode_pembayaran,
+           tanggal, resi, komisi_persen, komisi, bersih)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           id,
           req.akun.id,
@@ -557,8 +577,9 @@ r.post("/", async (req, res) => {
           JSON.stringify(daftarItem),
           total,
           alamatLengkap,
-          "menunggu_pembayaran",
+          statusAwal,
           0,
+          metodePembayaran,
           new Date().toISOString(),
           null,
           komisiPersen,
@@ -597,6 +618,10 @@ r.post("/", async (req, res) => {
     res.status(201).json({
       pesan: "Pesanan berhasil dibuat.",
       ids,
+      metodePembayaran,
+      status: metodePembayaran === "COD"
+        ? "menunggu_konfirmasi"
+        : "menunggu_pembayaran",
     });
   } catch (err) {
     if (transaksi) {

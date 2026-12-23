@@ -1153,7 +1153,10 @@ export function StoreProvider({ children }) {
 
 
     // Buat pesanan
-    async buatPesanan(alamatId, langsung) {
+    async buatPesanan(alamatId, langsung, metodePembayaran = "BCA") {
+      if (!["BCA", "BNI", "BRI", "COD"].includes(metodePembayaran)) {
+        return { pesan: "Metode pembayaran tidak valid." };
+      }
       const k = langsung
         ? langsung.items || [
             {
@@ -1214,6 +1217,7 @@ export function StoreProvider({ children }) {
           method: "POST",
           body: JSON.stringify({
             alamatId,
+            metodePembayaran,
             items: k,
             langsung: Boolean(langsung),
             hapusDariKeranjang: langsung
@@ -1233,8 +1237,12 @@ export function StoreProvider({ children }) {
               0
             ),
             alamat: `${al.penerima}, ${al.telepon}, ${al.alamat}`,
-            status: "menunggu_pembayaran",
+            status:
+              metodePembayaran === "COD"
+                ? "menunggu_konfirmasi"
+                : "menunggu_pembayaran",
             dibayar: false,
+            metodePembayaran,
             tanggal: sekarang(),
           })
         );
@@ -1352,6 +1360,10 @@ export function StoreProvider({ children }) {
               ? {
                   ...o,
                   status: hasil.status || "selesai",
+                  dibayar:
+                    o.metodePembayaran === "COD"
+                      ? true
+                      : o.dibayar,
                 }
               : o
           ),

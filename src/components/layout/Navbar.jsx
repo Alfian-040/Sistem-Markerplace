@@ -128,8 +128,8 @@ export default function Navbar() {
           >
             <input
               type="search"
-              placeholder="Cari produk UMKM..."
-              aria-label="Cari produk"
+              placeholder="Cari produk atau nama toko UMKM..."
+              aria-label="Cari produk atau nama toko"
               value={kata}
               onChange={ubah}
               className="w-full min-w-0 flex-1 border-0 bg-transparent px-3 py-2.5 text-gray-800 outline-none"

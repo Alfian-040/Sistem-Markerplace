@@ -1,4 +1,5 @@
 import { useState } from "react";
+import * as XLSX from "xlsx";
 import StatusBadge from "../../components/common/StatusBadge";
 import Tabel from "../../components/common/Tabel";
 import { useStore } from "../../context/Store";
@@ -26,10 +27,82 @@ export default function MonitoringTransaksi() {
     )
     .sort((a, b) => b.tanggal.localeCompare(a.tanggal));
 
+  const totalTransaksi = daftar.reduce(
+    (total, o) => total + Number(o.total || 0),
+    0,
+  );
+
+  const totalKomisi = daftar.reduce(
+    (total, o) =>
+      total +
+      (o.status === "selesai"
+        ? Number(rincian(o, persen).komisi || 0)
+        : 0),
+    0,
+  );
+
+  const exportExcel = () => {
+    const dataExcel = [
+      ["Tanggal", "Pembeli", "Toko", "Total", "Komisi", "Status"],
+      ...daftar.map((o) => [
+        tanggal(o.tanggal),
+        nama(o.pembeliId)?.nama || "-",
+        nama(o.penjualId)?.namaToko || "-",
+        Number(o.total || 0),
+        o.status === "selesai"
+          ? Number(rincian(o, persen).komisi || 0)
+          : "-",
+        STATUS[o.status] || o.status,
+      ]),
+      ["TOTAL", "", "", totalTransaksi, totalKomisi, ""],
+    ];
+
+    const worksheet = XLSX.utils.aoa_to_sheet(dataExcel);
+
+    worksheet["!cols"] = [
+      { wch: 18 },
+      { wch: 25 },
+      { wch: 30 },
+      { wch: 20 },
+      { wch: 20 },
+      { wch: 25 },
+    ];
+
+    const barisTotal = dataExcel.length;
+
+    ["D", "E"].forEach((kolom) => {
+      for (let baris = 2; baris <= barisTotal; baris++) {
+        const sel = worksheet[`${kolom}${baris}`];
+        if (sel && typeof sel.v === "number") {
+          sel.z = '"Rp" #,##0';
+        }
+      }
+    });
+
+    if (daftar.length > 0) {
+      worksheet["!autofilter"] = {
+        ref: `A1:F${daftar.length + 1}`,
+      };
+    }
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(
+      workbook,
+      worksheet,
+      "Monitoring Transaksi",
+    );
+
+    const namaFile = `monitoring-transaksi-${new Date()
+      .toISOString()
+      .slice(0, 10)}.xlsx`;
+
+    XLSX.writeFile(workbook, namaFile);
+  };
+
   const rows = daftar.map((o) => [
     tanggal(o.tanggal),
-    nama(o.pembeliId)?.nama,
-    nama(o.penjualId)?.namaToko,
+    nama(o.pembeliId)?.nama || "-",
+    nama(o.penjualId)?.namaToko || "-",
     rupiah(o.total),
     komisiDari(o),
     <StatusBadge key="s" status={o.status} />,
@@ -42,6 +115,16 @@ export default function MonitoringTransaksi() {
       Detail
     </button>,
   ]);
+
+  const footer = [
+    "TOTAL",
+    "",
+    "",
+    rupiah(totalTransaksi),
+    rupiah(totalKomisi),
+    "",
+    "",
+  ];
 
   const kelasKontrol =
     "rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-gray-800 outline-none focus:border-[#0f766e]";
@@ -88,11 +171,20 @@ export default function MonitoringTransaksi() {
             className={kelasKontrol}
           />
         </label>
+
+        <button
+          type="button"
+          onClick={exportExcel}
+          className="rounded-lg bg-[#0f766e] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#115e59]"
+        >
+          Export Excel
+        </button>
       </div>
 
       <Tabel
         heads={["Tanggal", "Pembeli", "Toko", "Total", "Komisi", "Status", "Aksi"]}
         rows={rows}
+        footer={footer}
         kosong="Data transaksi tidak ditemukan."
       />
 

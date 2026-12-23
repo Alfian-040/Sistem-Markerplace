@@ -57,9 +57,7 @@ export default function Pembayaran() {
           </Link>
         </p>
       )}
-      <p className="mt-1 mb-2.5 text-[0.9rem] text-gray-500">
-        Pembayaran disimulasikan: tombol konfirmasi dianggap pembayaran berhasil.
-      </p>
+
     </section>
   );
 }

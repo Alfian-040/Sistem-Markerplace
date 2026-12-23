@@ -9,8 +9,10 @@ export default function Checkout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [params] = useSearchParams();
+
   const alamat = db.alamat.filter((a) => a.pembeliId === pengguna.id);
   const [pilih, setPilih] = useState(alamat[0]?.id ?? null);
+  const [metodePembayaran, setMetodePembayaran] = useState("BCA");
   const [pesan, setPesan] = useState("");
   const [memproses, setMemproses] = useState(false);
 
@@ -54,6 +56,11 @@ export default function Checkout() {
   const buat = async () => {
     if (memproses) return;
 
+    if (!pilih) {
+      setPesan("Pilih alamat pengiriman terlebih dahulu.");
+      return;
+    }
+
     setMemproses(true);
     setPesan("");
 
@@ -70,7 +77,11 @@ export default function Checkout() {
             }
           : undefined;
 
-      const r = await aksi.buatPesanan(pilih, langsung);
+      const r = await aksi.buatPesanan(
+        pilih,
+        langsung,
+        metodePembayaran
+      );
 
       if (r?.pesan) {
         setPesan(r.pesan);
@@ -84,7 +95,11 @@ export default function Checkout() {
         return;
       }
 
-      navigate(`/pembayaran/${r.ids.join(",")}`);
+      if (metodePembayaran === "COD") {
+        navigate("/pesanan");
+      } else {
+        navigate(`/pembayaran/${r.ids.join(",")}`);
+      }
     } catch (error) {
       setPesan(error.message || "Gagal membuat pesanan.");
     } finally {
@@ -94,7 +109,9 @@ export default function Checkout() {
 
   return (
     <section className="mx-auto w-[min(1120px,100%-32px)] py-8 pb-14">
-      <h1 className="mb-3 text-[1.6rem] font-bold text-gray-800">Konfirmasi Pesanan</h1>
+      <h1 className="mb-3 text-[1.6rem] font-bold text-gray-800">
+        Konfirmasi Pesanan
+      </h1>
 
       {pesan && (
         <p
@@ -147,12 +164,48 @@ export default function Checkout() {
         ))
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 py-3.5">
-        <strong className="text-lg text-gray-800">Total: {rupiah(total)}</strong>
+      <h2 className="mt-5 mb-2 text-[1.1rem] font-bold text-gray-800">
+        Metode pembayaran
+      </h2>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        {[
+          { kode: "BCA", nama: "BCA Virtual Account" },
+          { kode: "BNI", nama: "BNI Virtual Account" },
+          { kode: "BRI", nama: "BRI Virtual Account" },
+          { kode: "COD", nama: "Cash on Delivery (COD)" },
+        ].map((metode) => (
+          <label
+            key={metode.kode}
+            className={`flex cursor-pointer items-center gap-3 rounded-xl border bg-white px-4 py-4 ${
+              metodePembayaran === metode.kode
+                ? "border-[#0f766e] ring-1 ring-[#0f766e]"
+                : "border-gray-200"
+            }`}
+          >
+            <input
+              type="radio"
+              name="metodePembayaran"
+              value={metode.kode}
+              checked={metodePembayaran === metode.kode}
+              onChange={() => setMetodePembayaran(metode.kode)}
+              className="accent-[#0f766e]"
+            />
+            <span className="font-semibold text-gray-800">
+              {metode.nama}
+            </span>
+          </label>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 py-5">
+        <strong className="text-lg text-gray-800">
+          Total: {rupiah(total)}
+        </strong>
         <button
           type="button"
           onClick={buat}
-          disabled={memproses}
+          disabled={memproses || alamat.length === 0}
           className="cursor-pointer rounded-lg border border-transparent bg-[#0f766e] px-4 py-[9px] font-semibold text-white hover:bg-[#115e59] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {memproses ? "Membuat Pesanan..." : "Buat Pesanan"}

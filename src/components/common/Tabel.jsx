@@ -1,4 +1,9 @@
-export default function Tabel({ heads, rows, kosong = "Belum ada data." }) {
+export default function Tabel({
+  heads,
+  rows,
+  kosong = "Belum ada data.",
+  footer = null,
+}) {
   return (
     <div className="mb-4.5 overflow-x-auto rounded-[10px] border border-gray-200 bg-white">
       <table className="w-full min-w-[560px] border-collapse">
@@ -14,6 +19,7 @@ export default function Tabel({ heads, rows, kosong = "Belum ada data." }) {
             ))}
           </tr>
         </thead>
+
         <tbody>
           {rows.length > 0 ? (
             rows.map((r, i) => (
@@ -30,12 +36,30 @@ export default function Tabel({ heads, rows, kosong = "Belum ada data." }) {
             ))
           ) : (
             <tr>
-              <td colSpan={heads.length} className="px-3.5 py-7 text-center text-[0.92rem] text-gray-500">
+              <td
+                colSpan={heads.length}
+                className="px-3.5 py-7 text-center text-[0.92rem] text-gray-500"
+              >
                 {kosong}
               </td>
             </tr>
           )}
         </tbody>
+
+        {footer && rows.length > 0 && (
+          <tfoot>
+            <tr className="bg-slate-100 font-bold text-gray-800">
+              {footer.map((c, i) => (
+                <td
+                  key={i}
+                  className="border-t-2 border-gray-300 px-3.5 py-3 text-left align-middle text-[0.92rem]"
+                >
+                  {c}
+                </td>
+              ))}
+            </tr>
+          </tfoot>
+        )}
       </table>
     </div>
   );
